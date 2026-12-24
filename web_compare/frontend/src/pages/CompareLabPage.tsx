@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  Brain,
+  Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Download,
   Eye,
   FileJson,
@@ -62,8 +66,30 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ComparisonRecord | null>(null)
   const [hoverIdxByModel, setHoverIdxByModel] = useState<Record<string, number | null>>({})
+  const [viewFilter, setViewFilter] = useState<'all' | ModelId>('all')
+  const [showAdvanced, setShowAdvanced] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const cameraInputRef = useRef<HTMLInputElement>(null)
+
+  // Support Ctrl+V clipboard paste on desktop
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items
+      if (!items) return
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const f = item.getAsFile()
+          if (f) {
+            handleFilePick(f)
+            break
+          }
+        }
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [])
 
   // Load dataset samples
   const fetchSamples = useCallback(async () => {
@@ -187,14 +213,46 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
-                Demo mô phỏng
+                Demo
               </button>
             </div>
 
             <button
+              onClick={() => cameraInputRef.current?.click()}
+              className="px-3 py-2 rounded-xl border border-violet-500/40 bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 text-xs font-semibold flex items-center gap-1.5 transition"
+              title="Chụp trực tiếp bo mạch PCB bằng camera điện thoại"
+            >
+              <Camera className="w-4 h-4" />
+              <span>Chụp PCB</span>
+            </button>
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
+            />
+
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-2 rounded-xl border border-dashed border-cyan-500/50 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            >
+              <Upload className="w-4 h-4" />
+              <span>Tải ảnh</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
+            />
+
+            <button
               onClick={runCompare}
               disabled={running || (!uploadedFile && !selectedSample)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition"
+              className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-cyan-500/25 flex items-center gap-2 transition"
             >
               {running ? (
                 <>
@@ -211,8 +269,20 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
           </div>
         </div>
 
+        {/* Mobile toggle for advanced parameters */}
+        <button
+          onClick={() => setShowAdvanced((s) => !s)}
+          className="md:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300"
+        >
+          <span className="flex items-center gap-1.5">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-500" />
+            Tùy chỉnh nâng cao (Conf {conf.toFixed(2)} · IoU {iou.toFixed(2)} · {imgsz}px)
+          </span>
+          {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+
         {/* Sliders & toggles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div className={`${showAdvanced ? 'grid' : 'hidden'} md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800`}>
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span className="text-slate-500 flex items-center gap-1">
@@ -291,20 +361,9 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
               />
               <span>Lưu lịch sử</span>
             </label>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg border border-dashed border-cyan-500/50 bg-cyan-500/5 hover:bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              Tải ảnh riêng
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
-            />
+            <span className="hidden xl:inline text-[11px] text-slate-400">
+              Hỗ trợ dán <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[10px]">Ctrl+V</kbd>
+            </span>
           </div>
         </div>
 
@@ -383,9 +442,122 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
         </div>
       )}
 
+      {/* AI Smart Auto-Insight Card */}
+      {result && (() => {
+        const classVotes: Record<string, number> = {}
+        MODEL_ORDER.forEach((m) => {
+          const seen = new Set((result.models[m]?.detections || []).map((d) => d.class_name))
+          seen.forEach((cls) => {
+            classVotes[cls] = (classVotes[cls] || 0) + 1
+          })
+        })
+        const consensus = Object.entries(classVotes)
+          .filter(([, cnt]) => cnt >= 3)
+          .map(([c]) => c)
+        const latencies = MODEL_ORDER.map((m) => ({
+          m,
+          ms: result.models[m]?.latency_ms || 0,
+        })).filter((x) => x.ms > 0)
+        const fastest = latencies.reduce((a, b) => (a.ms < b.ms ? a : b), latencies[0])
+        const slowest = latencies.reduce((a, b) => (a.ms > b.ms ? a : b), latencies[0])
+        const speedup = fastest && slowest && fastest.ms > 0 ? (slowest.ms / fastest.ms).toFixed(1) : '1.0'
+
+        return (
+          <div className="glass-panel p-4 bg-gradient-to-r from-cyan-500/5 via-violet-500/5 to-emerald-500/5 border border-cyan-500/20">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shrink-0 text-white shadow">
+                <Brain className="w-4 h-4" />
+              </div>
+              <div className="space-y-1 text-xs flex-1">
+                <div className="font-bold text-cyan-600 dark:text-cyan-300 flex items-center gap-1.5 flex-wrap">
+                  Phân tích thông minh 4 mô hình
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                    Đồng thuận {fmtPct(result.summary.avg_pairwise_agreement, 1)}
+                  </span>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {consensus.length > 0 ? (
+                    <>
+                      Có <strong>{consensus.length} loại lỗi</strong> đạt đồng thuận cao (≥3/4 mô hình cùng phát hiện):{' '}
+                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                        {consensus.join(', ')}
+                      </span>
+                      .{' '}
+                    </>
+                  ) : (
+                    <>Các mô hình có độ phân tán dự đoán cao trên ảnh này — nên kiểm tra bằng chế độ Ensemble WBF. </>
+                  )}
+                  {fastest && slowest && (
+                    <>
+                      <strong style={{ color: MODEL_COLORS[fastest.m] }}>{fastest.m}</strong> phản hồi nhanh nhất ({fmtMs(fastest.ms)}, nhanh hơn {slowest.m} khoảng <strong>{speedup}×</strong>).
+                    </>
+                  )}
+                  {result.summary.best_f1_model && (
+                    <>
+                      {' '}Đối chiếu nhãn gốc (GT),{' '}
+                      <strong style={{ color: MODEL_COLORS[result.summary.best_f1_model] }}>
+                        {result.summary.best_f1_model}
+                      </strong>{' '}
+                      đạt F1 khớp cao nhất.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Responsive Model View Switcher (super clean on mobile, optional focus on desktop) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button
+          onClick={() => setViewFilter('all')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+            viewFilter === 'all'
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow'
+              : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Tất cả 4 mô hình
+        </button>
+        {MODEL_ORDER.map((mid) => {
+          const cnt = result?.models?.[mid]?.summary?.total_detections
+          const active = viewFilter === mid
+          return (
+            <button
+              key={mid}
+              onClick={() => setViewFilter(mid)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition border ${
+                active
+                  ? 'text-white shadow border-transparent'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:border-slate-300 dark:hover:border-slate-700'
+              }`}
+              style={active ? { backgroundColor: MODEL_COLORS[mid] } : undefined}
+            >
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: active ? '#ffffff' : MODEL_COLORS[mid] }}
+              />
+              {mid}
+              {cnt !== undefined && (
+                <span className={`text-[10px] font-mono px-1.5 rounded-full ${active ? 'bg-black/20' : 'bg-slate-200 dark:bg-slate-700'}`}>
+                  {cnt}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
       {/* Side-by-Side 4 Models View */}
-      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
-        {MODEL_ORDER.map((mid: ModelId) => {
+      <div
+        className={`grid gap-4 ${
+          viewFilter === 'all'
+            ? 'grid-cols-1 md:grid-cols-2 2xl:grid-cols-4'
+            : 'grid-cols-1 max-w-2xl mx-auto w-full'
+        }`}
+      >
+        {(viewFilter === 'all' ? MODEL_ORDER : [viewFilter]).map((mid: ModelId) => {
           const mRes = result?.models?.[mid]
           const gtEval = result?.summary?.gt_eval?.[mid]
           const color = MODEL_COLORS[mid]

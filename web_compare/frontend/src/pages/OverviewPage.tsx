@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
 import {
   Activity,
+  ArrowUpRight,
   Award,
+  Brain,
   Cpu,
   Database,
   Download,
   Gauge,
   Layers,
+  ShieldCheck,
   Sparkles,
   Trophy,
   Zap,
@@ -36,6 +39,7 @@ interface OverviewPageProps {
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) => {
   const [split, setSplit] = useState<'test' | 'val'>('test')
+  const [scenario, setScenario] = useState<'accuracy' | 'speed' | 'edge' | 'hard_defects'>('accuracy')
 
   const bench = data.benchmark
   const splitData = bench?.splits?.[split] || bench?.splits?.test || bench?.splits?.val
@@ -231,66 +235,204 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
         </div>
       </div>
 
-      {/* Top KPI strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-            <span>Dẫn đầu mAP@50:95 ({activeSplitName.toUpperCase()})</span>
-            <Trophy className="w-4 h-4 text-amber-400" />
+      {/* Top KPI strip (2x2 compact on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="glass-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2">
+            <span className="truncate">Dẫn đầu mAP@50:95</span>
+            <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold metric-value" style={{ color: bestMap5095 ? MODEL_COLORS[bestMap5095] : undefined }}>
+          <div className="text-lg sm:text-2xl font-extrabold metric-value" style={{ color: bestMap5095 ? MODEL_COLORS[bestMap5095] : undefined }}>
             {bestMap5095 || '—'}
           </div>
-          <div className="text-xs text-slate-500 mt-1 metric-value">
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 metric-value">
             {splitData && bestMap5095
-              ? `${fmtPct(splitData[bestMap5095].map50_95)} mAP@50:95 · ${fmtPct(splitData[bestMap5095].map50)} mAP@50`
+              ? `${fmtPct(splitData[bestMap5095].map50_95)} · ${fmtPct(splitData[bestMap5095].map50)}`
               : bestMap5095
-              ? `${fmtPct(data.training[bestMap5095].best_map50_95)} (training val)`
+              ? `${fmtPct(data.training[bestMap5095].best_map50_95)} (val)`
               : 'Chưa có dữ liệu'}
           </div>
         </div>
 
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-            <span>Tốc độ suy luận nhanh nhất</span>
-            <Gauge className="w-4 h-4 text-cyan-400" />
+        <div className="glass-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2">
+            <span className="truncate">Nhanh nhất</span>
+            <Gauge className="w-4 h-4 text-cyan-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold metric-value" style={{ color: fastestModel ? MODEL_COLORS[fastestModel] : undefined }}>
-            {fastestModel || 'Chờ benchmark'}
+          <div className="text-lg sm:text-2xl font-extrabold metric-value" style={{ color: fastestModel ? MODEL_COLORS[fastestModel] : undefined }}>
+            {fastestModel || '—'}
           </div>
-          <div className="text-xs text-slate-500 mt-1 metric-value">
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 metric-value">
             {splitData && fastestModel
-              ? `${fmtMs(splitData[fastestModel].latency_ms_mean)} / ảnh (${splitData[fastestModel].fps} FPS)`
-              : 'Đang đánh giá trên GPU...'}
-          </div>
-        </div>
-
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-            <span>Best F1-score cao nhất</span>
-            <Award className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-bold metric-value" style={{ color: bestF1Model ? MODEL_COLORS[bestF1Model] : undefined }}>
-            {bestF1Model || 'Chờ benchmark'}
-          </div>
-          <div className="text-xs text-slate-500 mt-1 metric-value">
-            {splitData && bestF1Model
-              ? `${fmtPct(splitData[bestF1Model].metrics_best_f1.f1)} (conf=${splitData[bestF1Model].metrics_best_f1.conf_thresh})`
+              ? `${fmtMs(splitData[fastestModel].latency_ms_mean)} (${splitData[fastestModel].fps.toFixed(0)} FPS)`
               : '—'}
           </div>
         </div>
 
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-            <span>Bộ dữ liệu & Phần cứng</span>
-            <Database className="w-4 h-4 text-violet-400" />
+        <div className="glass-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2">
+            <span className="truncate">Best F1 đơn</span>
+            <Award className="w-4 h-4 text-emerald-400 shrink-0" />
           </div>
-          <div className="text-2xl font-bold metric-value">{totalImages.toLocaleString()} ảnh</div>
-          <div className="text-xs text-slate-500 mt-1 truncate">
-            {data.runtime.gpu_name || 'CPU'} · {data.stats.saved_comparisons} phiên đã lưu
+          <div className="text-lg sm:text-2xl font-extrabold metric-value" style={{ color: bestF1Model ? MODEL_COLORS[bestF1Model] : undefined }}>
+            {bestF1Model || '—'}
+          </div>
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 metric-value">
+            {splitData && bestF1Model
+              ? `${fmtPct(splitData[bestF1Model].metrics_best_f1.f1)} (@${splitData[bestF1Model].metrics_best_f1.conf_thresh})`
+              : '—'}
+          </div>
+        </div>
+
+        <div className="glass-card p-3.5 sm:p-4">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2">
+            <span className="truncate">Ensemble WBF</span>
+            <Database className="w-4 h-4 text-emerald-400 shrink-0" />
+          </div>
+          <div className="text-lg sm:text-2xl font-extrabold metric-value text-emerald-500">
+            {ensembleWbf ? fmtPct(ensembleWbf.map50, 1) : `${totalImages.toLocaleString()} ảnh`}
+          </div>
+          <div className="text-[11px] sm:text-xs text-slate-500 mt-1 truncate metric-value">
+            {ensembleWbf
+              ? `mAP@50:95 ${fmtPct(ensembleWbf.map50_95, 1)} · 4 mô hình`
+              : `${data.runtime.gpu_name || 'CPU'}`}
           </div>
         </div>
       </div>
+
+      {/* Smart Interactive AI Model Advisor */}
+      {splitData && (() => {
+        const advisorMap = {
+          accuracy: {
+            label: 'Chính xác tối đa (QA / Lab)',
+            winner: ensembleWbf ? 'Ensemble WBF (4 mô hình)' : 'D-FINE-n',
+            accent: '#10b981',
+            stat1: ensembleWbf ? `${fmtPct(ensembleWbf.map50)} mAP@50` : fmtPct(splitData['D-FINE-n'].map50),
+            stat2: ensembleWbf ? `${fmtPct(ensembleWbf.map50_95)} mAP@50:95` : fmtPct(splitData['D-FINE-n'].map50_95),
+            stat3: ensembleWbf ? `${fmtPct(ensembleWbf.metrics_best_f1.f1)} Best F1` : fmtPct(splitData['D-FINE-n'].metrics_best_f1.f1),
+            reason:
+              'Hợp nhất dự đoán từ cả 4 kiến trúc CNN + Transformer giúp loại bỏ báo động giả và đẩy mAP@50 lên cao nhất trên cả tập TEST lẫn VAL.',
+            ctaLabel: data.pcb_app_url ? 'Chạy Ensemble ở Web AOI' : 'Mở Phòng Lab',
+            ctaHref: data.pcb_app_url || null,
+          },
+          speed: {
+            label: 'Dây chuyền tốc độ cao (>100 FPS)',
+            winner: 'YOLOv8n Opt V2',
+            accent: MODEL_COLORS.YOLOv8n,
+            stat1: `${splitData.YOLOv8n.fps.toFixed(1)} FPS`,
+            stat2: `${fmtPct(splitData.YOLOv8n.metrics_best_f1.f1)} Best F1`,
+            stat3: `${fmtPct(splitData.YOLOv8n.map50)} mAP@50`,
+            reason:
+              'Cân bằng vàng cho dây chuyền AOI thời gian thực: độ trễ dưới 10 ms/ảnh, F1 mô hình đơn cao nhất và tổng quát hóa TEST rất ổn định.',
+            ctaLabel: 'So sánh tốc độ trực tiếp',
+            ctaHref: null,
+          },
+          edge: {
+            label: 'Thiết bị biên / Nhẹ nhất',
+            winner: 'YOLO26n Opt V2',
+            accent: MODEL_COLORS.YOLO26n,
+            stat1: `${splitData.YOLO26n.weights_size_mb} MB`,
+            stat2: `${fmtParams(splitData.YOLO26n.n_parameters)} params`,
+            stat3: `${fmtPct(splitData.YOLO26n.metrics_best_f1.f1)} Best F1`,
+            reason:
+              'Kiến trúc End-to-End không cần bước NMS, trọng số chỉ 5.24 MB — tối ưu nhất để đóng gói lên Jetson Nano, Raspberry Pi hoặc CPU công nghiệp.',
+            ctaLabel: 'Kiểm thử YOLO26n',
+            ctaHref: null,
+          },
+          hard_defects: {
+            label: 'Bắt lỗi khó (Stain & Open)',
+            winner: 'D-FINE-n Opt V2',
+            accent: MODEL_COLORS['D-FINE-n'],
+            stat1: `${fmtPct(splitData['D-FINE-n'].ar100)} AR@100`,
+            stat2: `${fmtPct(splitData['D-FINE-n'].map50)} mAP@50`,
+            stat3: `${fmtPct(splitData['D-FINE-n'].map50_95)} mAP@50:95`,
+            reason:
+              'Cơ chế Transformer toàn cục nhìn rộng ngữ cảnh bo mạch, đạt độ phủ Recall (AR@100) cao vượt trội với vết ố lớn (stain) và khe đứt mạch mảnh (open).',
+            ctaLabel: 'Xem biểu đồ 8 lỗi',
+            ctaHref: null,
+          },
+        }
+        const rec = advisorMap[scenario]
+        return (
+          <div className="glass-panel p-4 sm:p-5 relative overflow-hidden border-l-4" style={{ borderLeftColor: rec.accent }}>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-3 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-r from-cyan-500/15 to-violet-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25">
+                    <Brain className="w-3.5 h-3.5" />
+                    Trợ lý AI gợi ý chọn mô hình
+                  </span>
+                  <span className="text-[11px] text-slate-500">Chọn bài toán triển khai của bạn:</span>
+                </div>
+
+                {/* Scenario selector pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(advisorMap) as Array<keyof typeof advisorMap>).map((k) => (
+                    <button
+                      key={k}
+                      onClick={() => setScenario(k)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                        scenario === k
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-md'
+                          : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {advisorMap[k].label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="pt-1 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: rec.accent }} />
+                    <span className="text-xs text-slate-500">Đề xuất tối ưu:</span>
+                    <span className="text-sm sm:text-base font-extrabold" style={{ color: rec.accent }}>
+                      {rec.winner}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+                    {rec.reason}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0">
+                <div className="flex flex-wrap gap-1.5">
+                  {[rec.stat1, rec.stat2, rec.stat3].map((st) => (
+                    <span
+                      key={st}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-bold metric-value"
+                    >
+                      {st}
+                    </span>
+                  ))}
+                </div>
+                {rec.ctaHref ? (
+                  <a
+                    href={rec.ctaHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-md transition hover:opacity-90"
+                    style={{ backgroundColor: rec.accent }}
+                  >
+                    {rec.ctaLabel}
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => onNavigate(scenario === 'hard_defects' ? 'perclass' : 'lab')}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-md transition hover:opacity-90"
+                    style={{ backgroundColor: rec.accent }}
+                  >
+                    {rec.ctaLabel}
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* 4 Model Podium Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -413,7 +555,82 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
         </div>
 
         {splitData ? (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Compact Benchmark Cards (<md) */}
+            <div className="md:hidden space-y-2.5">
+              {MODEL_ORDER.map((mid) => {
+                const m = splitData[mid]
+                if (!m) return null
+                return (
+                  <div
+                    key={mid}
+                    className="rounded-xl p-3 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-sm flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: MODEL_COLORS[mid] }} />
+                        {mid}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {m.fps.toFixed(1)} FPS · {m.weights_size_mb} MB
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5 text-center metric-value">
+                      <div className="rounded-lg bg-white dark:bg-slate-800/70 p-1.5">
+                        <div className="text-[9px] text-slate-500">mAP@50</div>
+                        <div className="text-xs font-bold">{fmtPct(m.map50, 1)}</div>
+                      </div>
+                      <div className="rounded-lg bg-white dark:bg-slate-800/70 p-1.5">
+                        <div className="text-[9px] text-slate-500">50:95</div>
+                        <div className="text-xs font-bold">{fmtPct(m.map50_95, 1)}</div>
+                      </div>
+                      <div className="rounded-lg bg-white dark:bg-slate-800/70 p-1.5">
+                        <div className="text-[9px] text-slate-500">Best F1</div>
+                        <div className="text-xs font-bold">{fmtPct(m.metrics_best_f1.f1, 1)}</div>
+                      </div>
+                      <div className="rounded-lg bg-white dark:bg-slate-800/70 p-1.5">
+                        <div className="text-[9px] text-slate-500">AR@100</div>
+                        <div className="text-xs font-bold">{fmtPct(m.ar100, 1)}</div>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+              {ensembleWbf && (
+                <div className="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/35 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-sm text-emerald-500 flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      Ensemble WBF (4 models)
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-300">
+                      {fmtMs(ensembleWbf.latency_ms_mean)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5 text-center metric-value">
+                    <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-1.5">
+                      <div className="text-[9px] text-slate-500">mAP@50</div>
+                      <div className="text-xs font-extrabold text-emerald-500">{fmtPct(ensembleWbf.map50, 1)}</div>
+                    </div>
+                    <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-1.5">
+                      <div className="text-[9px] text-slate-500">50:95</div>
+                      <div className="text-xs font-extrabold text-emerald-500">{fmtPct(ensembleWbf.map50_95, 1)}</div>
+                    </div>
+                    <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-1.5">
+                      <div className="text-[9px] text-slate-500">Best F1</div>
+                      <div className="text-xs font-extrabold text-emerald-500">{fmtPct(ensembleWbf.metrics_best_f1.f1, 1)}</div>
+                    </div>
+                    <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-1.5">
+                      <div className="text-[9px] text-slate-500">AR@100</div>
+                      <div className="text-xs font-bold">{fmtPct(ensembleWbf.ar100, 1)}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Full Unified COCO Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500">
@@ -504,6 +721,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
             Chưa có kết quả benchmark hợp nhất. Chuyển sang mục <strong>Benchmark & Hệ thống</strong> để chạy đánh giá hoặc chờ hoàn tất.
