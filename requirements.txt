@@ -1,0 +1,31 @@
+# ============================================================
+# PCB-IND v4 — Unified Project Requirements
+# ============================================================
+# Web Backend & API (FastAPI)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+pydantic>=2.0.0
+
+# PDF & Reporting
+reportlab>=4.2.0
+
+# Data & Scientific Stack
+numpy>=1.26.0
+pandas>=2.0.0
+pillow>=10.0.0
+PyYAML>=6.0.0
+scipy>=1.11.0
+matplotlib>=3.8.0
+
+# Deep Learning & Evaluation (installed with CUDA in base Python)
+# torch>=2.0.1 (CUDA)
+# torchvision>=0.15.2 (CUDA)
+# ultralytics>=8.3.0
+# opencv-python>=4.8.0
+# faster-coco-eval>=1.6.6
+# transformers>=4.40.0
+# calflops>=0.3.0
+# tensorboard>=2.15.0
+# loguru>=0.7.0

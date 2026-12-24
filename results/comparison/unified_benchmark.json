@@ -1,0 +1,1147 @@
+{
+  "generated_at": "2026-12-23T22:40:16+07:00",
+  "protocol": "Unified COCO Evaluation (faster-coco-eval, 640x640, max_det=100, conf>=0.001)",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5060",
+  "torch_version": "2.15.0+cu132",
+  "dataset": "PCB-IND v4",
+  "splits": {
+    "test": {
+      "YOLO26n": {
+        "model_id": "YOLO26n",
+        "split": "test",
+        "weights_file": "best.pt",
+        "weights_size_mb": 5.24,
+        "n_parameters": 2537288,
+        "num_images": 478,
+        "num_gt_boxes": 547,
+        "latency_ms_mean": 15.68,
+        "latency_ms_p95": 20.17,
+        "fps": 63.8,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 418,
+          "fp": 200,
+          "fn": 129,
+          "precision": 0.6764,
+          "recall": 0.7642,
+          "f1": 0.7176
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.45,
+          "tp": 382,
+          "fp": 95,
+          "fn": 165,
+          "precision": 0.8008,
+          "recall": 0.6984,
+          "f1": 0.7461
+        },
+        "map50_95": 0.485,
+        "map50": 0.6832,
+        "map75": 0.5617,
+        "map_small": 0.549,
+        "map_medium": 0.3752,
+        "map_large": 0.2961,
+        "ar1": 0.5401,
+        "ar10": 0.6082,
+        "ar100": 0.6132,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 91,
+            "ap50": 0.7288,
+            "ap50_95": 0.4771,
+            "ap75": 0.548
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 132,
+            "ap50": 0.8289,
+            "ap50_95": 0.6705,
+            "ap75": 0.7793
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 92,
+            "ap50": 0.882,
+            "ap50_95": 0.6359,
+            "ap75": 0.7118
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 43,
+            "ap50": 0.5427,
+            "ap50_95": 0.4161,
+            "ap75": 0.4906
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 76,
+            "ap50": 0.8253,
+            "ap50_95": 0.5402,
+            "ap75": 0.6391
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 52,
+            "ap50": 0.4661,
+            "ap50_95": 0.3422,
+            "ap75": 0.4149
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 47,
+            "ap50": 0.7974,
+            "ap50_95": 0.5211,
+            "ap75": 0.6574
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 14,
+            "ap50": 0.394,
+            "ap50_95": 0.2767,
+            "ap75": 0.2525
+          }
+        ]
+      },
+      "YOLOv8n": {
+        "model_id": "YOLOv8n",
+        "split": "test",
+        "weights_file": "best.pt",
+        "weights_size_mb": 6.23,
+        "n_parameters": 3139704,
+        "num_images": 478,
+        "num_gt_boxes": 547,
+        "latency_ms_mean": 9.58,
+        "latency_ms_p95": 12.29,
+        "fps": 104.4,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 432,
+          "fp": 191,
+          "fn": 115,
+          "precision": 0.6934,
+          "recall": 0.7898,
+          "f1": 0.7385
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.4,
+          "tp": 407,
+          "fp": 120,
+          "fn": 140,
+          "precision": 0.7723,
+          "recall": 0.7441,
+          "f1": 0.7579
+        },
+        "map50_95": 0.5302,
+        "map50": 0.7287,
+        "map75": 0.6146,
+        "map_small": 0.5549,
+        "map_medium": 0.4734,
+        "map_large": 0.4408,
+        "ar1": 0.5676,
+        "ar10": 0.6432,
+        "ar100": 0.6489,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 91,
+            "ap50": 0.7244,
+            "ap50_95": 0.4921,
+            "ap75": 0.5905
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 132,
+            "ap50": 0.8742,
+            "ap50_95": 0.7119,
+            "ap75": 0.8269
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 92,
+            "ap50": 0.8999,
+            "ap50_95": 0.6986,
+            "ap75": 0.8047
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 43,
+            "ap50": 0.7193,
+            "ap50_95": 0.5449,
+            "ap75": 0.5967
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 76,
+            "ap50": 0.8864,
+            "ap50_95": 0.612,
+            "ap75": 0.7128
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 52,
+            "ap50": 0.4267,
+            "ap50_95": 0.2997,
+            "ap75": 0.3489
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 47,
+            "ap50": 0.8595,
+            "ap50_95": 0.5753,
+            "ap75": 0.7161
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 14,
+            "ap50": 0.4389,
+            "ap50_95": 0.3073,
+            "ap75": 0.3201
+          }
+        ]
+      },
+      "YOLOv8s": {
+        "model_id": "YOLOv8s",
+        "split": "test",
+        "weights_file": "best.pt",
+        "weights_size_mb": 21.51,
+        "n_parameters": 11138696,
+        "num_images": 478,
+        "num_gt_boxes": 547,
+        "latency_ms_mean": 8.71,
+        "latency_ms_p95": 10.74,
+        "fps": 114.8,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 412,
+          "fp": 192,
+          "fn": 135,
+          "precision": 0.6821,
+          "recall": 0.7532,
+          "f1": 0.7159
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.35,
+          "tp": 397,
+          "fp": 144,
+          "fn": 150,
+          "precision": 0.7338,
+          "recall": 0.7258,
+          "f1": 0.7298
+        },
+        "map50_95": 0.495,
+        "map50": 0.6901,
+        "map75": 0.5585,
+        "map_small": 0.4966,
+        "map_medium": 0.4191,
+        "map_large": 0.3957,
+        "ar1": 0.5434,
+        "ar10": 0.622,
+        "ar100": 0.6294,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 91,
+            "ap50": 0.7018,
+            "ap50_95": 0.4631,
+            "ap75": 0.5185
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 132,
+            "ap50": 0.8256,
+            "ap50_95": 0.6776,
+            "ap75": 0.7868
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 92,
+            "ap50": 0.859,
+            "ap50_95": 0.634,
+            "ap75": 0.6857
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 43,
+            "ap50": 0.5586,
+            "ap50_95": 0.4257,
+            "ap75": 0.4916
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 76,
+            "ap50": 0.8351,
+            "ap50_95": 0.5659,
+            "ap75": 0.6543
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 52,
+            "ap50": 0.4596,
+            "ap50_95": 0.3335,
+            "ap75": 0.3671
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 47,
+            "ap50": 0.857,
+            "ap50_95": 0.5682,
+            "ap75": 0.6847
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 14,
+            "ap50": 0.4241,
+            "ap50_95": 0.2918,
+            "ap75": 0.2792
+          }
+        ]
+      },
+      "D-FINE-n": {
+        "model_id": "D-FINE-n",
+        "split": "test",
+        "weights_file": "best_stg1.pth",
+        "weights_size_mb": 58.04,
+        "n_parameters": 3736325,
+        "num_images": 478,
+        "num_gt_boxes": 547,
+        "latency_ms_mean": 19.96,
+        "latency_ms_p95": 25.16,
+        "fps": 50.1,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 487,
+          "fp": 701,
+          "fn": 60,
+          "precision": 0.4099,
+          "recall": 0.8903,
+          "f1": 0.5614
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.55,
+          "tp": 405,
+          "fp": 147,
+          "fn": 142,
+          "precision": 0.7337,
+          "recall": 0.7404,
+          "f1": 0.737
+        },
+        "map50_95": 0.5445,
+        "map50": 0.7494,
+        "map75": 0.6282,
+        "map_small": 0.4507,
+        "map_medium": 0.5074,
+        "map_large": 0.563,
+        "ar1": 0.6282,
+        "ar10": 0.7403,
+        "ar100": 0.8051,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 91,
+            "ap50": 0.779,
+            "ap50_95": 0.5078,
+            "ap75": 0.5871
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 132,
+            "ap50": 0.8782,
+            "ap50_95": 0.7313,
+            "ap75": 0.8185
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 92,
+            "ap50": 0.7692,
+            "ap50_95": 0.6065,
+            "ap75": 0.7063
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 43,
+            "ap50": 0.7539,
+            "ap50_95": 0.5925,
+            "ap75": 0.6794
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 76,
+            "ap50": 0.8949,
+            "ap50_95": 0.5972,
+            "ap75": 0.6954
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 52,
+            "ap50": 0.5599,
+            "ap50_95": 0.4097,
+            "ap75": 0.4879
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 47,
+            "ap50": 0.8866,
+            "ap50_95": 0.6136,
+            "ap75": 0.7711
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 14,
+            "ap50": 0.4733,
+            "ap50_95": 0.2975,
+            "ap75": 0.2802
+          }
+        ]
+      }
+    },
+    "val": {
+      "YOLO26n": {
+        "model_id": "YOLO26n",
+        "split": "val",
+        "weights_file": "best.pt",
+        "weights_size_mb": 5.24,
+        "n_parameters": 2537288,
+        "num_images": 478,
+        "num_gt_boxes": 638,
+        "latency_ms_mean": 13.42,
+        "latency_ms_p95": 16.57,
+        "fps": 74.5,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 548,
+          "fp": 179,
+          "fn": 90,
+          "precision": 0.7538,
+          "recall": 0.8589,
+          "f1": 0.8029
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.45,
+          "tp": 518,
+          "fp": 108,
+          "fn": 120,
+          "precision": 0.8275,
+          "recall": 0.8119,
+          "f1": 0.8196
+        },
+        "map50_95": 0.568,
+        "map50": 0.8074,
+        "map75": 0.625,
+        "map_small": 0.5334,
+        "map_medium": 0.5075,
+        "map_large": 0.54,
+        "ar1": 0.5624,
+        "ar10": 0.6726,
+        "ar100": 0.6783,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 99,
+            "ap50": 0.8368,
+            "ap50_95": 0.5624,
+            "ap75": 0.6722
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 218,
+            "ap50": 0.9058,
+            "ap50_95": 0.7778,
+            "ap75": 0.8763
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 91,
+            "ap50": 0.9143,
+            "ap50_95": 0.7693,
+            "ap75": 0.8239
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 41,
+            "ap50": 0.6323,
+            "ap50_95": 0.4656,
+            "ap75": 0.5679
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 75,
+            "ap50": 0.8356,
+            "ap50_95": 0.5273,
+            "ap75": 0.6129
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 39,
+            "ap50": 0.618,
+            "ap50_95": 0.3905,
+            "ap75": 0.4349
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 58,
+            "ap50": 0.9008,
+            "ap50_95": 0.52,
+            "ap75": 0.4655
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 17,
+            "ap50": 0.8156,
+            "ap50_95": 0.5309,
+            "ap75": 0.5459
+          }
+        ]
+      },
+      "YOLOv8n": {
+        "model_id": "YOLOv8n",
+        "split": "val",
+        "weights_file": "best.pt",
+        "weights_size_mb": 6.23,
+        "n_parameters": 3139704,
+        "num_images": 478,
+        "num_gt_boxes": 638,
+        "latency_ms_mean": 9.72,
+        "latency_ms_p95": 11.73,
+        "fps": 102.9,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 541,
+          "fp": 182,
+          "fn": 97,
+          "precision": 0.7483,
+          "recall": 0.848,
+          "f1": 0.795
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.5,
+          "tp": 516,
+          "fp": 86,
+          "fn": 122,
+          "precision": 0.8571,
+          "recall": 0.8088,
+          "f1": 0.8323
+        },
+        "map50_95": 0.5909,
+        "map50": 0.8191,
+        "map75": 0.6827,
+        "map_small": 0.5579,
+        "map_medium": 0.54,
+        "map_large": 0.574,
+        "ar1": 0.578,
+        "ar10": 0.7033,
+        "ar100": 0.7086,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 99,
+            "ap50": 0.832,
+            "ap50_95": 0.5645,
+            "ap75": 0.6878
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 218,
+            "ap50": 0.9016,
+            "ap50_95": 0.7707,
+            "ap75": 0.8758
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 91,
+            "ap50": 0.9223,
+            "ap50_95": 0.8164,
+            "ap75": 0.891
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 41,
+            "ap50": 0.6896,
+            "ap50_95": 0.5281,
+            "ap75": 0.6277
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 75,
+            "ap50": 0.8637,
+            "ap50_95": 0.5647,
+            "ap75": 0.6339
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 39,
+            "ap50": 0.604,
+            "ap50_95": 0.4087,
+            "ap75": 0.5075
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 58,
+            "ap50": 0.8694,
+            "ap50_95": 0.5227,
+            "ap75": 0.5795
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 17,
+            "ap50": 0.8702,
+            "ap50_95": 0.5512,
+            "ap75": 0.6584
+          }
+        ]
+      },
+      "YOLOv8s": {
+        "model_id": "YOLOv8s",
+        "split": "val",
+        "weights_file": "best.pt",
+        "weights_size_mb": 21.51,
+        "n_parameters": 11138696,
+        "num_images": 478,
+        "num_gt_boxes": 638,
+        "latency_ms_mean": 8.11,
+        "latency_ms_p95": 8.95,
+        "fps": 123.4,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 548,
+          "fp": 190,
+          "fn": 90,
+          "precision": 0.7425,
+          "recall": 0.8589,
+          "f1": 0.7965
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.55,
+          "tp": 491,
+          "fp": 89,
+          "fn": 147,
+          "precision": 0.8466,
+          "recall": 0.7696,
+          "f1": 0.8062
+        },
+        "map50_95": 0.5859,
+        "map50": 0.8231,
+        "map75": 0.6701,
+        "map_small": 0.5567,
+        "map_medium": 0.5375,
+        "map_large": 0.6118,
+        "ar1": 0.556,
+        "ar10": 0.6872,
+        "ar100": 0.6928,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 99,
+            "ap50": 0.8057,
+            "ap50_95": 0.5563,
+            "ap75": 0.7119
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 218,
+            "ap50": 0.8955,
+            "ap50_95": 0.7649,
+            "ap75": 0.8554
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 91,
+            "ap50": 0.9315,
+            "ap50_95": 0.8198,
+            "ap75": 0.8951
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 41,
+            "ap50": 0.7011,
+            "ap50_95": 0.5066,
+            "ap75": 0.5992
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 75,
+            "ap50": 0.8846,
+            "ap50_95": 0.5759,
+            "ap75": 0.6888
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 39,
+            "ap50": 0.6664,
+            "ap50_95": 0.4094,
+            "ap75": 0.4843
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 58,
+            "ap50": 0.8577,
+            "ap50_95": 0.5383,
+            "ap75": 0.5872
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 17,
+            "ap50": 0.8422,
+            "ap50_95": 0.5162,
+            "ap75": 0.539
+          }
+        ]
+      },
+      "D-FINE-n": {
+        "model_id": "D-FINE-n",
+        "split": "val",
+        "weights_file": "best_stg1.pth",
+        "weights_size_mb": 58.04,
+        "n_parameters": 3736325,
+        "num_images": 478,
+        "num_gt_boxes": 638,
+        "latency_ms_mean": 19.15,
+        "latency_ms_p95": 23.17,
+        "fps": 52.2,
+        "metrics_conf_025": {
+          "conf_thresh": 0.25,
+          "tp": 597,
+          "fp": 614,
+          "fn": 41,
+          "precision": 0.493,
+          "recall": 0.9357,
+          "f1": 0.6458
+        },
+        "metrics_best_f1": {
+          "conf_thresh": 0.55,
+          "tp": 515,
+          "fp": 127,
+          "fn": 123,
+          "precision": 0.8022,
+          "recall": 0.8072,
+          "f1": 0.8047
+        },
+        "map50_95": 0.6007,
+        "map50": 0.835,
+        "map75": 0.6674,
+        "map_small": 0.5403,
+        "map_medium": 0.6079,
+        "map_large": 0.6243,
+        "ar1": 0.6242,
+        "ar10": 0.7639,
+        "ar100": 0.8156,
+        "per_class": [
+          {
+            "class_id": 0,
+            "class_name": "mouse_bite",
+            "label_vi": "Gặm chuột (Khuyết mép)",
+            "gt_count": 99,
+            "ap50": 0.856,
+            "ap50_95": 0.6021,
+            "ap75": 0.7393
+          },
+          {
+            "class_id": 1,
+            "class_name": "missing_copper",
+            "label_vi": "Thiếu đồng",
+            "gt_count": 218,
+            "ap50": 0.9263,
+            "ap50_95": 0.8045,
+            "ap75": 0.9111
+          },
+          {
+            "class_id": 2,
+            "class_name": "scratch",
+            "label_vi": "Trầy xước",
+            "gt_count": 91,
+            "ap50": 0.9314,
+            "ap50_95": 0.7994,
+            "ap75": 0.8782
+          },
+          {
+            "class_id": 3,
+            "class_name": "spurious_copper",
+            "label_vi": "Thừa đồng",
+            "gt_count": 41,
+            "ap50": 0.7504,
+            "ap50_95": 0.5719,
+            "ap75": 0.6562
+          },
+          {
+            "class_id": 4,
+            "class_name": "copper_burr",
+            "label_vi": "Ba via đồng",
+            "gt_count": 75,
+            "ap50": 0.9051,
+            "ap50_95": 0.6117,
+            "ap75": 0.717
+          },
+          {
+            "class_id": 5,
+            "class_name": "stain",
+            "label_vi": "Vết bẩn / Ố",
+            "gt_count": 39,
+            "ap50": 0.5466,
+            "ap50_95": 0.3652,
+            "ap75": 0.3629
+          },
+          {
+            "class_id": 6,
+            "class_name": "short",
+            "label_vi": "Chập mạch (Short)",
+            "gt_count": 58,
+            "ap50": 0.8707,
+            "ap50_95": 0.5464,
+            "ap75": 0.5473
+          },
+          {
+            "class_id": 7,
+            "class_name": "open",
+            "label_vi": "Hở mạch (Open)",
+            "gt_count": 17,
+            "ap50": 0.8935,
+            "ap50_95": 0.5046,
+            "ap75": 0.527
+          }
+        ]
+      }
+    }
+  },
+  "ensemble_wbf": {
+    "test": {
+      "model_id": "Ensemble-WBF",
+      "split": "test",
+      "weights_file": "D-FINE-n(1.40) + YOLOv8n(1.25) + YOLOv8s(0.90) + YOLO26n(0.85)",
+      "weights_size_mb": 91.01,
+      "n_parameters": 20541638,
+      "num_images": 478,
+      "num_gt_boxes": 547,
+      "latency_ms_mean": 58.5,
+      "latency_ms_p95": 76.02,
+      "fps": 17.1,
+      "metrics_conf_025": {
+        "conf_thresh": 0.25,
+        "tp": 452,
+        "fp": 212,
+        "fn": 95,
+        "precision": 0.6807,
+        "recall": 0.8263,
+        "f1": 0.7465
+      },
+      "metrics_best_f1": {
+        "conf_thresh": 0.35,
+        "tp": 424,
+        "fp": 130,
+        "fn": 123,
+        "precision": 0.7653,
+        "recall": 0.7751,
+        "f1": 0.7702
+      },
+      "map50_95": 0.581,
+      "map50": 0.7748,
+      "map75": 0.665,
+      "map_small": 0.5737,
+      "map_medium": 0.5272,
+      "map_large": 0.5675,
+      "ar1": 0.6465,
+      "ar10": 0.7579,
+      "ar100": 0.7962,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "mouse_bite",
+          "label_vi": "Gặm chuột (Khuyết mép)",
+          "gt_count": 91,
+          "ap50": 0.8055,
+          "ap50_95": 0.5639,
+          "ap75": 0.6464
+        },
+        {
+          "class_id": 1,
+          "class_name": "missing_copper",
+          "label_vi": "Thiếu đồng",
+          "gt_count": 132,
+          "ap50": 0.8958,
+          "ap50_95": 0.7525,
+          "ap75": 0.8524
+        },
+        {
+          "class_id": 2,
+          "class_name": "scratch",
+          "label_vi": "Trầy xước",
+          "gt_count": 92,
+          "ap50": 0.9023,
+          "ap50_95": 0.7177,
+          "ap75": 0.8032
+        },
+        {
+          "class_id": 3,
+          "class_name": "spurious_copper",
+          "label_vi": "Thừa đồng",
+          "gt_count": 43,
+          "ap50": 0.7257,
+          "ap50_95": 0.5894,
+          "ap75": 0.6702
+        },
+        {
+          "class_id": 4,
+          "class_name": "copper_burr",
+          "label_vi": "Ba via đồng",
+          "gt_count": 76,
+          "ap50": 0.907,
+          "ap50_95": 0.6496,
+          "ap75": 0.8039
+        },
+        {
+          "class_id": 5,
+          "class_name": "stain",
+          "label_vi": "Vết bẩn / Ố",
+          "gt_count": 52,
+          "ap50": 0.5612,
+          "ap50_95": 0.4198,
+          "ap75": 0.4938
+        },
+        {
+          "class_id": 6,
+          "class_name": "short",
+          "label_vi": "Chập mạch (Short)",
+          "gt_count": 47,
+          "ap50": 0.9179,
+          "ap50_95": 0.6319,
+          "ap75": 0.7635
+        },
+        {
+          "class_id": 7,
+          "class_name": "open",
+          "label_vi": "Hở mạch (Open)",
+          "gt_count": 14,
+          "ap50": 0.4832,
+          "ap50_95": 0.3233,
+          "ap75": 0.2869
+        }
+      ]
+    },
+    "val": {
+      "model_id": "Ensemble-WBF",
+      "split": "val",
+      "weights_file": "D-FINE-n(1.40) + YOLOv8n(1.25) + YOLOv8s(0.90) + YOLO26n(0.85)",
+      "weights_size_mb": 91.01,
+      "n_parameters": 20541638,
+      "num_images": 478,
+      "num_gt_boxes": 638,
+      "latency_ms_mean": 60.27,
+      "latency_ms_p95": 75.99,
+      "fps": 16.6,
+      "metrics_conf_025": {
+        "conf_thresh": 0.25,
+        "tp": 573,
+        "fp": 193,
+        "fn": 65,
+        "precision": 0.748,
+        "recall": 0.8981,
+        "f1": 0.8162
+      },
+      "metrics_best_f1": {
+        "conf_thresh": 0.5,
+        "tp": 523,
+        "fp": 66,
+        "fn": 115,
+        "precision": 0.8879,
+        "recall": 0.8197,
+        "f1": 0.8525
+      },
+      "map50_95": 0.6447,
+      "map50": 0.8794,
+      "map75": 0.7348,
+      "map_small": 0.5904,
+      "map_medium": 0.6412,
+      "map_large": 0.6565,
+      "ar1": 0.6328,
+      "ar10": 0.7782,
+      "ar100": 0.8047,
+      "per_class": [
+        {
+          "class_id": 0,
+          "class_name": "mouse_bite",
+          "label_vi": "Gặm chuột (Khuyết mép)",
+          "gt_count": 99,
+          "ap50": 0.8763,
+          "ap50_95": 0.6131,
+          "ap75": 0.7516
+        },
+        {
+          "class_id": 1,
+          "class_name": "missing_copper",
+          "label_vi": "Thiếu đồng",
+          "gt_count": 218,
+          "ap50": 0.9376,
+          "ap50_95": 0.8209,
+          "ap75": 0.9195
+        },
+        {
+          "class_id": 2,
+          "class_name": "scratch",
+          "label_vi": "Trầy xước",
+          "gt_count": 91,
+          "ap50": 0.9604,
+          "ap50_95": 0.8513,
+          "ap75": 0.909
+        },
+        {
+          "class_id": 3,
+          "class_name": "spurious_copper",
+          "label_vi": "Thừa đồng",
+          "gt_count": 41,
+          "ap50": 0.7961,
+          "ap50_95": 0.6084,
+          "ap75": 0.7621
+        },
+        {
+          "class_id": 4,
+          "class_name": "copper_burr",
+          "label_vi": "Ba via đồng",
+          "gt_count": 75,
+          "ap50": 0.9318,
+          "ap50_95": 0.6345,
+          "ap75": 0.737
+        },
+        {
+          "class_id": 5,
+          "class_name": "stain",
+          "label_vi": "Vết bẩn / Ố",
+          "gt_count": 39,
+          "ap50": 0.7121,
+          "ap50_95": 0.4846,
+          "ap75": 0.5293
+        },
+        {
+          "class_id": 6,
+          "class_name": "short",
+          "label_vi": "Chập mạch (Short)",
+          "gt_count": 58,
+          "ap50": 0.9282,
+          "ap50_95": 0.6045,
+          "ap75": 0.6994
+        },
+        {
+          "class_id": 7,
+          "class_name": "open",
+          "label_vi": "Hở mạch (Open)",
+          "gt_count": 17,
+          "ap50": 0.8924,
+          "ap50_95": 0.5399,
+          "ap75": 0.5704
+        }
+      ]
+    }
+  },
+  "ensemble_updated_at": "2026-12-24T19:37:39+07:00"
+}

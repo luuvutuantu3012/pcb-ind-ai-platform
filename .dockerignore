@@ -1,0 +1,58 @@
+# Git, virtualenvs, Node caches
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.ipynb_checkpoints
+**/node_modules
+**/dist/.vite
+
+# Heavy raw & augmented datasets (deploy uses demo_samples/)
+COCO/
+COCO_DFINE/
+COCO_DFINE_OPT_V2/
+VOC/
+YOLO/
+YOLO_OPT_V2/
+YOLO_STAIN_REVIEW/
+YOLO_STAIN_REVIEW_BACKUP/
+YOLO_STAIN_REVIEWmkdir/
+
+# Pretrained / temporary / old run weights
+/runs/
+/weights/
+/tools/
+/yolo*.pt
+*.bak
+notepad
+.streamlitnotepad
+
+# Old baseline & smoke runs (keep only final 4 Opt V2 models)
+results/dfine/pcb_dfine_n_100e/
+results/dfine/pcb_dfine_n_smoke*/
+results/yolo26/pcb_yolo26n_100e/
+results/yolo26/pcb_yolo26n_smoke*/
+results/yolov8/pcb_yolov8n_100e/
+results/logs/
+results/inspection/
+results/pcb_app/
+results/reports/
+results/comparison/sessions/
+results/comparison/reports/
+results/comparison/*.db
+results/comparison/*.db-wal
+results/comparison/*.db-shm
+
+# Intermediate checkpoints & training batch previews inside Opt V2 folders
+results/**/summary/
+results/**/eval/
+results/**/checkpoint*.pth
+results/**/epoch*.pt
+results/**/last*.pt
+results/**/last*.pth
+results/**/train_batch*.jpg
+results/**/val_batch*.jpg
+results/**/labels.jpg

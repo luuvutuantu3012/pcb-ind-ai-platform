@@ -1,0 +1,54 @@
+﻿review_id,reviewed_at,split,image,priority,reason,box_count,verdict,notes,label_file,box_lines
+train|6340_b_010,2026-12-20T20:57:07+07:00,train,6340_b_010,HIGH,LARGE_BOX,1,Cần kiểm tra thêm,,YOLO\labels\train\6340_b_010.txt,2
+train|6374_b_012,2026-12-20T20:57:08+07:00,train,6374_b_012,HIGH,LARGE_BOX,1,Cần kiểm tra thêm,,YOLO\labels\train\6374_b_012.txt,1
+train|6404_b_003,2026-12-20T20:57:08+07:00,train,6404_b_003,HIGH,LARGE_BOX,1,Cần kiểm tra thêm,,YOLO\labels\train\6404_b_003.txt,1
+train|7182_t_280,2026-12-20T20:57:14+07:00,train,7182_t_280,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\7182_t_280.txt,1
+train|9286_b_058,2026-12-20T20:57:14+07:00,train,9286_b_058,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\9286_b_058.txt,1
+val|6581_b_074,2026-12-20T20:57:14+07:00,val,6581_b_074,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\val\6581_b_074.txt,1
+train|6195_b_029,2026-12-20T20:58:33+07:00,train,6195_b_029,SAMPLE_SMALL,SMALL_BOX,1,Có box khoanh thiếu,,YOLO\labels\train\6195_b_029.txt,1
+train|6195_b_005,2026-12-20T20:58:34+07:00,train,6195_b_005,SAMPLE_SMALL,SMALL_BOX,1,Có box khoanh thiếu,,YOLO\labels\train\6195_b_005.txt,1
+train|5830_b_036,2026-12-20T20:58:34+07:00,train,5830_b_036,SAMPLE_SMALL,SMALL_BOX,3,Có box khoanh thiếu,,YOLO\labels\train\5830_b_036.txt,"1, 2, 3"
+test|5897_b_076,2026-12-20T20:58:35+07:00,test,5897_b_076,SAMPLE_SMALL,SMALL_BOX,1,Cần kiểm tra thêm,,YOLO\labels\test\5897_b_076.txt,2
+train|5809_t_039,2026-12-20T20:58:35+07:00,train,5809_t_039,SAMPLE_SMALL,SMALL_BOX,2,Cần kiểm tra thêm,,YOLO\labels\train\5809_t_039.txt,"1, 2"
+train|5830_b_019,2026-12-20T20:58:35+07:00,train,5830_b_019,SAMPLE_SMALL,SMALL_BOX,1,Cần kiểm tra thêm,,YOLO\labels\train\5830_b_019.txt,2
+val|6581_b_134,2026-12-20T20:58:36+07:00,val,6581_b_134,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\val\6581_b_134.txt,1
+val|6581_b_152,2026-12-20T20:58:37+07:00,val,6581_b_152,HIGH,LARGE_BOX,1,Có box khoanh thiếu,,YOLO\labels\val\6581_b_152.txt,1
+test|5897_b_051,2026-12-20T20:58:37+07:00,test,5897_b_051,SAMPLE_SMALL,SMALL_BOX,1,Có box khoanh thiếu,,YOLO\labels\test\5897_b_051.txt,2
+val|6581_b_101,2026-12-20T20:58:38+07:00,val,6581_b_101,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\val\6581_b_101.txt,1
+val|6581_b_124,2026-12-20T20:58:39+07:00,val,6581_b_124,HIGH,LARGE_BOX,1,Có box khoanh thiếu,,YOLO\labels\val\6581_b_124.txt,1
+val|6581_b_129,2026-12-20T20:58:39+07:00,val,6581_b_129,HIGH,LARGE_BOX,1,Có box khoanh thiếu,,YOLO\labels\val\6581_b_129.txt,1
+train|6334_b_161,2026-12-20T20:59:30+07:00,train,6334_b_161,SAMPLE_SMALL,SMALL_BOX,1,Có box khoanh thiếu,,YOLO\labels\train\6334_b_161.txt,1
+train|6425_b_014,2026-12-20T20:59:30+07:00,train,6425_b_014,SAMPLE_SMALL,SMALL_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6425_b_014.txt,1
+train|6541_b_010,2026-12-20T20:59:31+07:00,train,6541_b_010,SAMPLE_SMALL,SMALL_BOX,2,Cần kiểm tra thêm,,YOLO\labels\train\6541_b_010.txt,"1, 2"
+val|6499_b_003,2026-12-20T20:59:31+07:00,val,6499_b_003,SAMPLE_SMALL,SMALL_BOX,1,Đúng - giữ nguyên,,YOLO\labels\val\6499_b_003.txt,1
+val|6561_b_013,2026-12-20T20:59:32+07:00,val,6561_b_013,SAMPLE_SMALL,SMALL_BOX,1,Đúng - giữ nguyên,,YOLO\labels\val\6561_b_013.txt,1
+test|6334_t_028,2026-12-20T20:59:32+07:00,test,6334_t_028,SAMPLE_NORMAL,NORMAL,1,Có box khoanh thiếu,,YOLO\labels\test\6334_t_028.txt,1
+test|6445_b_026,2026-12-20T20:59:33+07:00,test,6445_b_026,SAMPLE_NORMAL,NORMAL,1,Cần kiểm tra thêm,,YOLO\labels\test\6445_b_026.txt,2
+train|5813_b_004,2026-12-20T20:59:33+07:00,train,5813_b_004,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\train\5813_b_004.txt,1
+train|6089_b_024,2026-12-20T20:59:34+07:00,train,6089_b_024,SAMPLE_NORMAL,NORMAL,1,Có box khoanh thiếu,,YOLO\labels\train\6089_b_024.txt,1
+train|6099_b_002,2026-12-20T20:59:35+07:00,train,6099_b_002,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\train\6099_b_002.txt,1
+train|6213_b_151,2026-12-20T20:59:35+07:00,train,6213_b_151,SAMPLE_NORMAL,NORMAL,2,Có box khoanh thiếu,,YOLO\labels\train\6213_b_151.txt,"1, 2"
+train|6225_b_131,2026-12-20T20:59:36+07:00,train,6225_b_131,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\train\6225_b_131.txt,1
+val|5805_b_002,2026-12-20T20:59:51+07:00,val,5805_b_002,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\val\5805_b_002.txt,1
+val|5805_b_003,2026-12-20T20:59:52+07:00,val,5805_b_003,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\val\5805_b_003.txt,1
+train|6331_b_146,2026-12-20T20:59:52+07:00,train,6331_b_146,SAMPLE_NORMAL,NORMAL,1,Có box khoanh thiếu,,YOLO\labels\train\6331_b_146.txt,1
+train|6359_t_002,2026-12-20T20:59:53+07:00,train,6359_t_002,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\train\6359_t_002.txt,1
+train|6599_t_007,2026-12-20T20:59:53+07:00,train,6599_t_007,SAMPLE_NORMAL,NORMAL,1,Đúng - giữ nguyên,,YOLO\labels\train\6599_t_007.txt,1
+train|5800_b_041,2026-12-20T20:59:57+07:00,train,5800_b_041,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\5800_b_041.txt,1
+train|5800_t_028,2026-12-20T20:59:58+07:00,train,5800_t_028,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\5800_t_028.txt,1
+train|5813_b_001,2026-12-20T20:59:58+07:00,train,5813_b_001,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\5813_b_001.txt,1
+train|5813_b_002,2026-12-20T20:59:59+07:00,train,5813_b_002,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\5813_b_002.txt,1
+train|5814_b_017,2026-12-20T20:59:59+07:00,train,5814_b_017,HIGH,LARGE_BOX; SMALL_BOX,3,Đúng - giữ nguyên,,YOLO\labels\train\5814_b_017.txt,"1, 2, 3"
+train|5833_t_009,2026-12-20T21:00:00+07:00,train,5833_t_009,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\5833_t_009.txt,1
+train|6331_b_160,2026-12-20T21:00:01+07:00,train,6331_b_160,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_160.txt,1
+train|6331_b_161,2026-12-20T21:00:02+07:00,train,6331_b_161,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_161.txt,1
+train|6331_b_162,2026-12-20T21:00:02+07:00,train,6331_b_162,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_162.txt,1
+train|6331_b_228,2026-12-20T21:00:03+07:00,train,6331_b_228,HIGH,LARGE_BOX; SMALL_BOX,2,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_228.txt,"1, 2"
+train|6331_b_266,2026-12-20T21:00:04+07:00,train,6331_b_266,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_266.txt,1
+train|6331_b_270,2026-12-20T21:00:04+07:00,train,6331_b_270,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_270.txt,1
+train|6331_b_345,2026-12-20T21:00:22+07:00,train,6331_b_345,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_345.txt,1
+train|6334_b_166,2026-12-20T21:00:22+07:00,train,6334_b_166,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6334_b_166.txt,1
+train|6334_b_216,2026-12-20T21:00:24+07:00,train,6334_b_216,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6334_b_216.txt,1
+train|6331_b_276,2026-12-20T21:00:24+07:00,train,6331_b_276,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_276.txt,1
+train|6331_b_282,2026-12-20T21:00:25+07:00,train,6331_b_282,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_282.txt,1
+train|6331_b_293,2026-12-20T21:00:25+07:00,train,6331_b_293,HIGH,LARGE_BOX,1,Đúng - giữ nguyên,,YOLO\labels\train\6331_b_293.txt,1

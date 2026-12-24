@@ -1,0 +1,75 @@
+# ==============================================================================
+# PCB-IND v4 Git Ignore — Keep code, UI, demo_samples & 4 final Opt V2 weights
+# ==============================================================================
+
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Node & Frontend build artifacts (rebuilt via npm run build or Docker)
+**/node_modules/
+**/frontend/dist/
+npm-debug.log*
+.vite/
+
+# Local tools & binaries
+tools/
+*.exe
+
+# Heavy raw, split & augmented datasets (not uploaded to GitHub)
+COCO/
+COCO_DFINE/
+COCO_DFINE_OPT_V2/
+VOC/
+YOLO/
+YOLO_OPT_V2/
+YOLO_STAIN_REVIEW/
+YOLO_STAIN_REVIEW_BACKUP/
+YOLO_STAIN_REVIEWmkdir/
+
+# Pretrained caches, Ultralytics scratch runs & stray files
+/runs/
+/weights/
+/yolo*.pt
+*.bak
+notepad
+.streamlitnotepad/
+dfine_memory_monitor.csv
+.DS_Store
+Thumbs.db
+
+# Runtime databases, logs, user uploads & generated PDFs
+*.db
+*.db-wal
+*.db-shm
+results/logs/
+results/inspection/
+results/pcb_app/
+results/reports/
+results/comparison/sessions/
+results/comparison/reports/
+
+# Old baseline & smoke test experiments (keep only 4 final Opt V2 runs)
+results/dfine/pcb_dfine_n_100e/
+results/dfine/pcb_dfine_n_smoke*/
+results/yolo26/pcb_yolo26n_100e/
+results/yolo26/pcb_yolo26n_smoke*/
+results/yolov8/pcb_yolov8n_100e/
+
+# Heavy intermediate checkpoints, TensorBoard & batch preview images inside Opt V2 runs
+results/**/summary/
+results/**/eval/
+results/**/checkpoint*.pth
+results/**/epoch*.pt
+results/**/last*.pt
+results/**/last*.pth
+results/**/train_batch*.jpg
+results/**/val_batch*.jpg
+results/**/labels.jpg

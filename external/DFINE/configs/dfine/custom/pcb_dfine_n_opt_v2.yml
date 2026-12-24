@@ -1,0 +1,83 @@
+__include__:
+- ../../dataset/pcb_ind_opt_v2.yml
+- ../../runtime.yml
+- ../include/dataloader.yml
+- ../include/optimizer.yml
+- ../include/dfine_hgnetv2.yml
+
+output_dir: results/dfine/pcb_dfine_n_opt_v2
+
+# Tiết kiệm ổ đĩa (chỉ lưu định kỳ mỗi 25 epoch + best_stg1/best_stg2/last)
+checkpoint_freq: 25
+
+DFINE:
+  backbone: HGNetv2
+
+HGNetv2:
+  name: B0
+  return_idx:
+  - 2
+  - 3
+  freeze_at: -1
+  freeze_norm: false
+  use_lab: true
+  local_model_dir: weights/dfine/hgnetv2/
+
+HybridEncoder:
+  in_channels:
+  - 512
+  - 1024
+  feat_strides:
+  - 16
+  - 32
+  hidden_dim: 128
+  use_encoder_idx:
+  - 1
+  dim_feedforward: 512
+  expansion: 0.34
+  depth_mult: 0.5
+
+DFINETransformer:
+  feat_channels:
+  - 128
+  - 128
+  feat_strides:
+  - 16
+  - 32
+  hidden_dim: 128
+  dim_feedforward: 512
+  num_levels: 2
+  num_layers: 3
+  eval_idx: -1
+  num_points:
+  - 6
+  - 6
+
+# Tinh chỉnh siêu tham số D-FINE-n V2:
+# - Nâng total_batch_size từ 2 -> 8 (ổn định gradient & Hungarian matching hơn 4x)
+# - Giảm lr xuống 0.0004 (backbone 0.0002) phù hợp fine-tune từ best_stg2.pth
+optimizer:
+  type: AdamW
+  params:
+  - params: ^(?=.*backbone)(?!.*norm|bn).*$
+    lr: 0.0002
+  - params: ^(?=.*backbone)(?=.*norm|bn).*$
+    lr: 0.0002
+    weight_decay: 0.0
+  - params: ^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  lr: 0.0004
+  betas:
+  - 0.9
+  - 0.999
+  weight_decay: 0.0001
+
+epochs: 50
+
+train_dataloader:
+  total_batch_size: 4
+  num_workers: 0
+
+val_dataloader:
+  total_batch_size: 4
+  num_workers: 0

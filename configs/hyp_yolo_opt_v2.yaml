@@ -1,0 +1,56 @@
+# Siêu tham số huấn luyện tinh chỉnh V2 cho PCB-IND v4 (YOLO26n & YOLOv8n)
+# Tập trung khắc phục 2 lớp nghẽn cổ chai: `open` (lỗi nhỏ, thiểu số) & `stain` (vết ố mờ)
+#
+# Thay đổi chính so với baseline (args.yaml cũ):
+#  1. cos_lr: true           (giảm learning rate mượt dạng Cosine thay vì tuyến tính)
+#  2. flipud: 0.5            (PCB nhìn từ trên xuống -> lật dọc + ngang hợp lý về vật lý)
+#  3. copy_paste: 0.15       (nhân bản lỗi nhỏ như `open` / `spurious_copper` vào nhiều nền)
+#  4. erasing: 0.10          (GIẢM mạnh từ 0.40 -> 0.10 để không che mất lỗi `open` 30x30px!)
+#  5. hsv_s: 0.45, hsv_v: 0.35 (giảm biến dạng màu so với 0.70 để bảo toàn sắc độ vết `stain`)
+#  6. cls: 0.75              (tăng trọng số classification loss từ 0.50 -> 0.75 giảm nhầm lớp)
+#  7. close_mosaic: 15       (tắt Mosaic sớm hơn 15 epoch cuối để tinh chỉnh biên box sắc nét)
+#  8. batch: 16              (tăng từ 8 -> 16 trên RTX 5060 8GB giúp BatchNorm ổn định hơn)
+
+imgsz: 640
+epochs: 60
+patience: 20
+batch: 16
+workers: 0
+amp: true
+seed: 42
+deterministic: true
+
+# Learning rate & optimizer (Fine-tune từ best.pt hiện tại)
+optimizer: AdamW
+lr0: 0.0015
+lrf: 0.01
+cos_lr: true
+warmup_epochs: 3.0
+weight_decay: 0.0005
+
+# Loss weights
+box: 7.5
+cls: 0.75
+dfl: 1.5
+
+# PCB-aware augmentations
+hsv_h: 0.010
+hsv_s: 0.45
+hsv_v: 0.35
+degrees: 0.0
+translate: 0.10
+scale: 0.40
+shear: 0.0
+perspective: 0.0
+flipud: 0.5
+fliplr: 0.5
+mosaic: 1.0
+close_mosaic: 15
+mixup: 0.05
+copy_paste: 0.15
+erasing: 0.10
+
+# Tiết kiệm ổ đĩa: chỉ lưu best.pt + last.pt
+save: true
+save_period: -1
+plots: true

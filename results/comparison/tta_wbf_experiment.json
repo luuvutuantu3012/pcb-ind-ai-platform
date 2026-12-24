@@ -1,0 +1,164 @@
+[
+  {
+    "name": "YOLO26n V2 + Multi-Scale TTA",
+    "map50": 0.703,
+    "map50_95": 0.4956,
+    "map75": 0.5941,
+    "ar100": 0.6332,
+    "best_f1": {
+      "conf_thresh": 0.35,
+      "tp": 392,
+      "fp": 129,
+      "fn": 155,
+      "precision": 0.7524,
+      "recall": 0.7166,
+      "f1": 0.7341
+    },
+    "latency_ms": 91.08,
+    "per_class_ap50": {
+      "mouse_bite": 76.2,
+      "missing_copper": 83.0,
+      "scratch": 88.5,
+      "spurious_copper": 57.8,
+      "copper_burr": 84.4,
+      "stain": 46.7,
+      "short": 84.9,
+      "open": 40.8
+    }
+  },
+  {
+    "name": "YOLOv8n V2 + Multi-Scale TTA",
+    "map50": 0.7399,
+    "map50_95": 0.5292,
+    "map75": 0.6039,
+    "ar100": 0.656,
+    "best_f1": {
+      "conf_thresh": 0.35,
+      "tp": 408,
+      "fp": 117,
+      "fn": 139,
+      "precision": 0.7771,
+      "recall": 0.7459,
+      "f1": 0.7612
+    },
+    "latency_ms": 71.09,
+    "per_class_ap50": {
+      "mouse_bite": 73.6,
+      "missing_copper": 87.8,
+      "scratch": 89.6,
+      "spurious_copper": 68.5,
+      "copper_burr": 90.6,
+      "stain": 48.3,
+      "short": 89.7,
+      "open": 43.9
+    }
+  },
+  {
+    "name": "D-FINE-n V2 + 2-View TTA (HFlip)",
+    "map50": 0.7578,
+    "map50_95": 0.5542,
+    "map75": 0.6384,
+    "ar100": 0.7842,
+    "best_f1": {
+      "conf_thresh": 0.55,
+      "tp": 410,
+      "fp": 134,
+      "fn": 137,
+      "precision": 0.7537,
+      "recall": 0.7495,
+      "f1": 0.7516
+    },
+    "latency_ms": 55.53,
+    "per_class_ap50": {
+      "mouse_bite": 77.1,
+      "missing_copper": 87.9,
+      "scratch": 80.5,
+      "spurious_copper": 74.7,
+      "copper_burr": 89.5,
+      "stain": 57.3,
+      "short": 90.9,
+      "open": 48.3
+    }
+  },
+  {
+    "name": "Ensemble WBF (3 models, No TTA)",
+    "map50": 0.7764,
+    "map50_95": 0.5801,
+    "map75": 0.6832,
+    "ar100": 0.7929,
+    "best_f1": {
+      "conf_thresh": 0.45,
+      "tp": 405,
+      "fp": 92,
+      "fn": 142,
+      "precision": 0.8149,
+      "recall": 0.7404,
+      "f1": 0.7759
+    },
+    "latency_ms": 54.64,
+    "per_class_ap50": {
+      "mouse_bite": 80.1,
+      "missing_copper": 89.5,
+      "scratch": 90.9,
+      "spurious_copper": 75.4,
+      "copper_burr": 91.6,
+      "stain": 56.2,
+      "short": 89.7,
+      "open": 47.6
+    }
+  },
+  {
+    "name": "Ensemble WBF (3 models + TTA)",
+    "map50": 0.7729,
+    "map50_95": 0.5691,
+    "map75": 0.6563,
+    "ar100": 0.7925,
+    "best_f1": {
+      "conf_thresh": 0.4,
+      "tp": 398,
+      "fp": 96,
+      "fn": 149,
+      "precision": 0.8057,
+      "recall": 0.7276,
+      "f1": 0.7646
+    },
+    "latency_ms": 217.71,
+    "per_class_ap50": {
+      "mouse_bite": 79.6,
+      "missing_copper": 88.7,
+      "scratch": 89.5,
+      "spurious_copper": 70.3,
+      "copper_burr": 91.3,
+      "stain": 54.6,
+      "short": 93.3,
+      "open": 51.0
+    }
+  },
+  {
+    "name": "Ensemble WBF (D-FINE+YOLOv8 + TTA)",
+    "map50": 0.7828,
+    "map50_95": 0.5769,
+    "map75": 0.6699,
+    "ar100": 0.7936,
+    "best_f1": {
+      "conf_thresh": 0.45,
+      "tp": 399,
+      "fp": 91,
+      "fn": 148,
+      "precision": 0.8143,
+      "recall": 0.7294,
+      "f1": 0.7695
+    },
+    "latency_ms": 126.62,
+    "per_class_ap50": {
+      "mouse_bite": 80.1,
+      "missing_copper": 89.3,
+      "scratch": 90.3,
+      "spurious_copper": 74.0,
+      "copper_burr": 92.4,
+      "stain": 56.0,
+      "short": 93.5,
+      "open": 50.7
+    }
+  }
+]

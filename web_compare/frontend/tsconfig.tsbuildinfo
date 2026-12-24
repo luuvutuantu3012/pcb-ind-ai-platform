@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/annotatedcanvas.tsx","./src/lib/api.ts","./src/pages/benchmarkpage.tsx","./src/pages/comparelabpage.tsx","./src/pages/historypage.tsx","./src/pages/overviewpage.tsx","./src/pages/perclasspage.tsx","./src/pages/trainingcurvespage.tsx"],"version":"5.9.3"}

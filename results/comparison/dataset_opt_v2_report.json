@@ -1,0 +1,89 @@
+{
+  "created_at": "2026-12-23T15:40:00+07:00",
+  "stain_train_overrides": 8,
+  "augmented_images": {
+    "open": 324,
+    "stain": 434,
+    "short": 237
+  },
+  "before_train": {
+    "num_images": 3833,
+    "num_empty": 115,
+    "num_boxes": 4746,
+    "per_class": {
+      "mouse_bite": {
+        "boxes": 654,
+        "images": 638
+      },
+      "missing_copper": {
+        "boxes": 1364,
+        "images": 813
+      },
+      "scratch": {
+        "boxes": 280,
+        "images": 269
+      },
+      "spurious_copper": {
+        "boxes": 576,
+        "images": 531
+      },
+      "copper_burr": {
+        "boxes": 1023,
+        "images": 908
+      },
+      "stain": {
+        "boxes": 493,
+        "images": 435
+      },
+      "short": {
+        "boxes": 255,
+        "images": 240
+      },
+      "open": {
+        "boxes": 101,
+        "images": 81
+      }
+    }
+  },
+  "after_train": {
+    "num_images": 4828,
+    "num_empty": 115,
+    "num_boxes": 6073,
+    "per_class": {
+      "mouse_bite": {
+        "boxes": 706,
+        "images": 686
+      },
+      "missing_copper": {
+        "boxes": 1436,
+        "images": 869
+      },
+      "scratch": {
+        "boxes": 299,
+        "images": 282
+      },
+      "spurious_copper": {
+        "boxes": 586,
+        "images": 540
+      },
+      "copper_burr": {
+        "boxes": 1034,
+        "images": 919
+      },
+      "stain": {
+        "boxes": 991,
+        "images": 873
+      },
+      "short": {
+        "boxes": 516,
+        "images": 486
+      },
+      "open": {
+        "boxes": 505,
+        "images": 405
+      }
+    }
+  },
+  "yolo_data_yaml": "C:\\Users\\Admin\\Desktop\\Project AI và Ứng Dụng hoàn chỉnh - Copy\\YOLO_OPT_V2\\data.yaml",
+  "coco_train_json": "C:\\Users\\Admin\\Desktop\\Project AI và Ứng Dụng hoàn chỉnh - Copy\\COCO_DFINE_OPT_V2\\annotations\\train.json"
+}

@@ -1,0 +1,52 @@
+# ==============================================================================
+# PCB-IND AI Compare Lab (4 Models: YOLO26n, YOLOv8n, YOLOv8s, D-FINE-n + WBF)
+# Ready for Hugging Face Spaces (Docker SDK, port 7860) & Docker Compose
+# ==============================================================================
+FROM node:20-slim AS frontend-builder
+WORKDIR /build/web_compare/frontend
+COPY web_compare/frontend/package.json web_compare/frontend/package-lock.json* ./
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY web_compare/frontend/ ./
+RUN npm run build
+
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PORT=7860 \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    YOLO_CONFIG_DIR=/tmp/ultralytics
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    libgomp1 \
+    fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements-deploy.txt ./
+RUN pip install --upgrade pip && pip install -r requirements-deploy.txt
+
+# Copy core metadata, demo samples, D-FINE code/configs, backend & built frontend
+COPY classes.json ./
+COPY demo_samples ./demo_samples
+COPY external/DFINE/src ./external/DFINE/src
+COPY external/DFINE/configs ./external/DFINE/configs
+COPY web_compare/backend ./web_compare/backend
+COPY --from=frontend-builder /build/web_compare/frontend/dist ./web_compare/frontend/dist
+
+# Copy final 4 Opt V2 weights, training curves & unified benchmark
+COPY results/comparison/unified_benchmark.json ./results/comparison/unified_benchmark.json
+COPY results/yolo26/pcb_yolo26n_opt_v2 ./results/yolo26/pcb_yolo26n_opt_v2
+COPY results/yolov8/pcb_yolov8n_opt_v2 ./results/yolov8/pcb_yolov8n_opt_v2
+COPY results/yolov8/pcb_yolov8s_opt_v2 ./results/yolov8/pcb_yolov8s_opt_v2
+COPY results/dfine/pcb_dfine_n_opt_v2 ./results/dfine/pcb_dfine_n_opt_v2
+
+# Writable directories for non-root containers (Hugging Face Spaces uses UID 1000)
+RUN mkdir -p /app/results/comparison/sessions /app/results/comparison/reports /tmp/ultralytics /tmp/matplotlib \
+    && chmod -R 777 /app/results/comparison /tmp/ultralytics /tmp/matplotlib
+
+EXPOSE 7860
+CMD ["sh", "-c", "uvicorn web_compare.backend.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

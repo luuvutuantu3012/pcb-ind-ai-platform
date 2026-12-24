@@ -1,0 +1,52 @@
+# ==============================================================================
+# PCB AOI Defect Inspector App (6 Engines: WBF 4-Model, WBF+TTA, 4 Opt V2 Models)
+# Ready for Hugging Face Spaces (Docker SDK, port 7860) & Docker Compose
+# ==============================================================================
+FROM node:20-slim AS frontend-builder
+WORKDIR /build/web_pcb_app/frontend
+COPY web_pcb_app/frontend/package.json web_pcb_app/frontend/package-lock.json* ./
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY web_pcb_app/frontend/ ./
+RUN npm run build
+
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PORT=7860 \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    YOLO_CONFIG_DIR=/tmp/ultralytics
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    libgomp1 \
+    fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements-deploy.txt ./
+RUN pip install --upgrade pip && pip install -r requirements-deploy.txt
+
+# Copy core metadata, demo samples, D-FINE code/configs, shared detector module & AOI app
+COPY classes.json ./
+COPY demo_samples ./demo_samples
+COPY external/DFINE/src ./external/DFINE/src
+COPY external/DFINE/configs ./external/DFINE/configs
+COPY web_compare/backend/config.py web_compare/backend/detectors.py web_compare/backend/wbf.py ./web_compare/backend/
+COPY web_pcb_app/backend ./web_pcb_app/backend
+COPY --from=frontend-builder /build/web_pcb_app/frontend/dist ./web_pcb_app/frontend/dist
+
+# Copy final 4 Opt V2 weights
+COPY results/yolo26/pcb_yolo26n_opt_v2/weights/best.pt ./results/yolo26/pcb_yolo26n_opt_v2/weights/best.pt
+COPY results/yolov8/pcb_yolov8n_opt_v2/weights/best.pt ./results/yolov8/pcb_yolov8n_opt_v2/weights/best.pt
+COPY results/yolov8/pcb_yolov8s_opt_v2/weights/best.pt ./results/yolov8/pcb_yolov8s_opt_v2/weights/best.pt
+COPY results/dfine/pcb_dfine_n_opt_v2/best_stg1.pth ./results/dfine/pcb_dfine_n_opt_v2/best_stg1.pth
+
+# Writable directories for non-root containers (Hugging Face Spaces uses UID 1000)
+RUN mkdir -p /app/results/pcb_app/images /app/results/pcb_app/reports /app/results/comparison /tmp/ultralytics /tmp/matplotlib \
+    && chmod -R 777 /app/results/pcb_app /app/results/comparison /tmp/ultralytics /tmp/matplotlib
+
+EXPOSE 7860
+CMD ["sh", "-c", "uvicorn web_pcb_app.backend.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

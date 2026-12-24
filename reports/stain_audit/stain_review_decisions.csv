@@ -1,0 +1,5 @@
+﻿reviewed_at,split,image,line,label_file,verdict,notes,original_cx,original_cy,original_width,original_height,review_status,review_id
+2026-12-20T20:38:54+07:00,train,6040_b_033,2,YOLO\labels\train\6040_b_033.txt,Cần kiểm tra thêm,,0.977349,0.513284,0.045303,0.075555,OUT_OF_BOUNDS; SMALL_BOX,train|6040_b_033|2
+2026-12-20T20:45:29+07:00,train,6331_b_276,1,YOLO\labels\train\6331_b_276.txt,Đúng - giữ nguyên,,0.671445,0.603872,0.657111,0.792255,OUT_OF_BOUNDS; LARGE_BOX,train|6331_b_276|1
+2026-12-20T20:45:29+07:00,train,6331_b_270,1,YOLO\labels\train\6331_b_270.txt,Đúng - giữ nguyên,,0.523463,0.489591,0.953075,0.979182,OUT_OF_BOUNDS; LARGE_BOX,train|6331_b_270|1
+2026-12-20T20:45:30+07:00,train,6331_b_162,1,YOLO\labels\train\6331_b_162.txt,Đúng - giữ nguyên,,0.450154,0.279338,0.900308,0.558677,OUT_OF_BOUNDS; LARGE_BOX,train|6331_b_162|1

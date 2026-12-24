@@ -1,0 +1,275 @@
+PCB-IND - STAIN REVIEW: 20 IMAGES
+===========================================================================
+
+
+IMAGE 1/20
+-----------------------------------------------------------------
+Split: val
+Image: 6581_b_124
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\val\6581_b_124.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.664413, 0.500000, 0.671174, 1.000000), pixel_xyxy=(98.6, 0.0, 300.0, 300.0), area=67.12%
+
+
+IMAGE 2/20
+-----------------------------------------------------------------
+Split: val
+Image: 6581_b_129
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\val\6581_b_129.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.717641, 0.475920, 0.564717, 0.948665), pixel_xyxy=(130.6, 0.5, 300.0, 285.1), area=53.57%
+
+
+IMAGE 3/20
+-----------------------------------------------------------------
+Split: val
+Image: 6581_b_152
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\val\6581_b_152.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.606311, 0.500000, 0.787377, 1.000000), pixel_xyxy=(63.8, 0.0, 300.0, 300.0), area=78.74%
+
+
+IMAGE 4/20
+-----------------------------------------------------------------
+Split: test
+Image: 6334_t_028
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\test\6334_t_028.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.461534, 0.722122, 0.336352, 0.336456), pixel_xyxy=(88.0, 166.2, 188.9, 267.1), area=11.32%
+
+
+IMAGE 5/20
+-----------------------------------------------------------------
+Split: train
+Image: 6089_b_024
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6089_b_024.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.609685, 0.547055, 0.370543, 0.153697), pixel_xyxy=(127.3, 141.1, 238.5, 187.2), area=5.70%
+
+
+IMAGE 6/20
+-----------------------------------------------------------------
+Split: train
+Image: 6213_b_151
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1, 2
+Image size: 300 x 300
+Label file: YOLO\labels\train\6213_b_151.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.521176, 0.770899, 0.178990, 0.168471), pixel_xyxy=(129.5, 206.0, 183.2, 256.5), area=3.02%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.520518, 0.654322, 0.178103, 0.442187), pixel_xyxy=(129.4, 130.0, 182.9, 262.6), area=7.88%
+
+
+IMAGE 7/20
+-----------------------------------------------------------------
+Split: train
+Image: 6331_b_146
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6331_b_146.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.295134, 0.118530, 0.590268, 0.237059), pixel_xyxy=(0.0, 0.0, 177.1, 71.1), area=13.99%
+
+
+IMAGE 8/20
+-----------------------------------------------------------------
+Split: test
+Image: 5897_b_051
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 2
+Image size: 300 x 300
+Label file: YOLO\labels\test\5897_b_051.txt
+Line 1 [OTHER BOX]: class=0, xywh=(0.455044, 0.506579, 0.252193, 0.131579), pixel_xyxy=(98.7, 132.2, 174.3, 171.7), area=3.32%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.743969, 0.497807, 0.062500, 0.050439), pixel_xyxy=(213.8, 141.8, 232.6, 156.9), area=0.32%
+
+
+IMAGE 9/20
+-----------------------------------------------------------------
+Split: train
+Image: 5830_b_036
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1, 2, 3
+Image size: 300 x 300
+Label file: YOLO\labels\train\5830_b_036.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.704619, 0.901524, 0.237906, 0.196952), pixel_xyxy=(175.7, 240.9, 247.1, 300.0), area=4.69%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.800686, 0.566220, 0.208826, 0.259532), pixel_xyxy=(208.9, 130.9, 271.5, 208.8), area=5.42%
+Line 3 [REVIEWED BOX]: class=5, xywh=(0.045789, 0.878777, 0.064759, 0.060256), pixel_xyxy=(4.0, 254.6, 23.5, 272.7), area=0.39%
+Line 4 [OTHER BOX]: class=0, xywh=(0.499222, 0.504318, 0.073424, 0.159327), pixel_xyxy=(138.8, 127.4, 160.8, 175.2), area=1.17%
+
+
+IMAGE 10/20
+-----------------------------------------------------------------
+Split: train
+Image: 6195_b_005
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6195_b_005.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.140386, 0.756760, 0.074889, 0.087129), pixel_xyxy=(30.9, 214.0, 53.3, 240.1), area=0.65%
+
+
+IMAGE 11/20
+-----------------------------------------------------------------
+Split: train
+Image: 6195_b_029
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6195_b_029.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.420826, 0.755083, 0.074464, 0.084906), pixel_xyxy=(115.1, 213.8, 137.4, 239.3), area=0.63%
+
+
+IMAGE 12/20
+-----------------------------------------------------------------
+Split: train
+Image: 6334_b_161
+Result: NEEDS_CORRECTION
+Verdict: Có box khoanh thiếu
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6334_b_161.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.135310, 0.567066, 0.041674, 0.058805), pixel_xyxy=(34.3, 161.3, 46.8, 178.9), area=0.25%
+Line 2 [OTHER BOX]: class=1, xywh=(0.577502, 0.612199, 0.826068, 0.775601), pixel_xyxy=(49.3, 67.3, 297.2, 300.0), area=64.07%
+
+
+IMAGE 13/20
+-----------------------------------------------------------------
+Split: train
+Image: 6340_b_010
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 2
+Image size: 300 x 300
+Label file: YOLO\labels\train\6340_b_010.txt
+Line 1 [OTHER BOX]: class=1, xywh=(0.540786, 0.910717, 0.124433, 0.120649), pixel_xyxy=(143.6, 255.1, 180.9, 291.3), area=1.50%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.493476, 0.480272, 0.986953, 0.960543), pixel_xyxy=(-0.0, 0.0, 296.1, 288.2), area=94.80%
+
+
+IMAGE 14/20
+-----------------------------------------------------------------
+Split: train
+Image: 6374_b_012
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6374_b_012.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.487413, 0.492120, 0.974827, 0.984241), pixel_xyxy=(-0.0, -0.0, 292.4, 295.3), area=95.95%
+Line 2 [OTHER BOX]: class=1, xywh=(0.142370, 0.853243, 0.141160, 0.141818), pixel_xyxy=(21.5, 234.7, 63.9, 277.2), area=2.00%
+
+
+IMAGE 15/20
+-----------------------------------------------------------------
+Split: train
+Image: 6404_b_003
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 1
+Image size: 300 x 300
+Label file: YOLO\labels\train\6404_b_003.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.484648, 0.496234, 0.969295, 0.987669), pixel_xyxy=(0.0, 0.7, 290.8, 297.0), area=95.73%
+
+
+IMAGE 16/20
+-----------------------------------------------------------------
+Split: test
+Image: 6445_b_026
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 2
+Image size: 300 x 300
+Label file: YOLO\labels\test\6445_b_026.txt
+Line 1 [OTHER BOX]: class=3, xywh=(0.499364, 0.571644, 0.388842, 0.221982), pixel_xyxy=(91.5, 138.2, 208.1, 204.8), area=8.63%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.468750, 0.925596, 0.149476, 0.133476), pixel_xyxy=(118.2, 257.7, 163.0, 297.7), area=2.00%
+
+
+IMAGE 17/20
+-----------------------------------------------------------------
+Split: test
+Image: 5897_b_076
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 2
+Image size: 300 x 300
+Label file: YOLO\labels\test\5897_b_076.txt
+Line 1 [OTHER BOX]: class=1, xywh=(0.499457, 0.497640, 0.062233, 0.063996), pixel_xyxy=(140.5, 139.7, 159.2, 158.9), area=0.40%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.886513, 0.911733, 0.064693, 0.080044), pixel_xyxy=(256.2, 261.5, 275.7, 285.5), area=0.52%
+
+
+IMAGE 18/20
+-----------------------------------------------------------------
+Split: train
+Image: 5809_t_039
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 1, 2
+Image size: 300 x 300
+Label file: YOLO\labels\train\5809_t_039.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.351745, 0.573251, 0.169885, 0.127069), pixel_xyxy=(80.0, 152.9, 131.0, 191.0), area=2.16%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.492398, 0.494152, 0.073684, 0.069006), pixel_xyxy=(136.7, 137.9, 158.8, 158.6), area=0.51%
+
+
+IMAGE 19/20
+-----------------------------------------------------------------
+Split: train
+Image: 5830_b_019
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 2
+Image size: 300 x 300
+Label file: YOLO\labels\train\5830_b_019.txt
+Line 1 [OTHER BOX]: class=1, xywh=(0.503076, 0.507196, 0.041323, 0.052987), pixel_xyxy=(144.7, 144.2, 157.1, 160.1), area=0.22%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.962897, 0.548023, 0.066329, 0.094269), pixel_xyxy=(278.9, 150.3, 298.8, 178.5), area=0.63%
+
+
+IMAGE 20/20
+-----------------------------------------------------------------
+Split: train
+Image: 6541_b_010
+Result: NEEDS_FOLLOWUP
+Verdict: Cần kiểm tra thêm
+Notes: 
+Selected label lines: 1, 2
+Image size: 300 x 300
+Label file: YOLO\labels\train\6541_b_010.txt
+Line 1 [REVIEWED BOX]: class=5, xywh=(0.311143, 0.687326, 0.052483, 0.056566), pixel_xyxy=(85.5, 197.7, 101.2, 214.7), area=0.30%
+Line 2 [REVIEWED BOX]: class=5, xywh=(0.511030, 0.502423, 0.045412, 0.058000), pixel_xyxy=(146.5, 142.0, 160.1, 159.4), area=0.26%

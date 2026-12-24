@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.aoi-card {
+  @apply bg-white dark:bg-[#101c26] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm;
+}
+
+.aoi-sub {
+  @apply bg-slate-50 dark:bg-[#0b151d] border border-slate-200/80 dark:border-slate-800/80 rounded-xl;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

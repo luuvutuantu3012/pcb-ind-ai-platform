@@ -1,0 +1,39 @@
+{
+  "dataset_name": "PCB-IND",
+  "version": "v4",
+  "num_classes": 8,
+  "classes": [
+    {
+      "id": 0,
+      "name": "mouse_bite"
+    },
+    {
+      "id": 1,
+      "name": "missing_copper"
+    },
+    {
+      "id": 2,
+      "name": "scratch"
+    },
+    {
+      "id": 3,
+      "name": "spurious_copper"
+    },
+    {
+      "id": 4,
+      "name": "copper_burr"
+    },
+    {
+      "id": 5,
+      "name": "stain"
+    },
+    {
+      "id": 6,
+      "name": "short"
+    },
+    {
+      "id": 7,
+      "name": "open"
+    }
+  ]
+}
