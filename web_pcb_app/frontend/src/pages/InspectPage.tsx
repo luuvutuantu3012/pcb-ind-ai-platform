@@ -2,12 +2,17 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
   Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   Download,
+  Eye,
+  EyeOff,
   FileJson,
   FileText,
+  HeartPulse,
   Image as ImageIcon,
   Info,
   Loader2,
@@ -21,7 +26,8 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { DefectCanvas } from '../components/DefectCanvas'
-import { api, severityBadge } from '../lib/api'
+import { api, IS_STATIC_MODE, severityBadge } from '../lib/api'
+import { computeBoardHealthScore, exportInspectionClient } from '../lib/staticEngine'
 import type { InspectionRecord, MetaResponse, SampleItem } from '../types'
 
 interface InspectPageProps {
@@ -59,6 +65,11 @@ export const InspectPage: React.FC<InspectPageProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
   const [showAllEngines, setShowAllEngines] = useState(false)
   const [showParams, setShowParams] = useState(false)
+  const [autoScan, setAutoScan] = useState(true)
+  const [showRawOnly, setShowRawOnly] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [scanTrigger, setScanTrigger] = useState(0)
 
   const fileRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -115,6 +126,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
     setResult(null)
     setSelectedIdx(null)
     setError(null)
+    if (autoScan) setScanTrigger((n) => n + 1)
   }
 
   const handleSample = (s: SampleItem) => {
@@ -126,6 +138,34 @@ export const InspectPage: React.FC<InspectPageProps> = ({
     setResult(null)
     setSelectedIdx(null)
     setError(null)
+    if (autoScan) setScanTrigger((n) => n + 1)
+  }
+
+  // Smooth Auto-Scan whenever user picks/uploads/pastes/drops a new PCB image
+  useEffect(() => {
+    if (scanTrigger > 0 && (uploadedFile || selectedSample) && !running) {
+      runInspect()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanTrigger])
+
+  const copySummary = async () => {
+    if (!result) return
+    const score = computeBoardHealthScore(result)
+    const detLines =
+      result.detections.length > 0
+        ? result.detections
+            .map((d, i) => `  ${i + 1}. ${d.label_vi} (${d.class_name}) — ${(d.confidence * 100).toFixed(1)}% [${d.severity_vi}]`)
+            .join('\n')
+        : '  - Không phát hiện khuyết tật'
+    const text = `[PCB AOI] ${result.source_name}\nPhán quyết: ${result.verdict_info.verdict_vi} | Điểm chất lượng: ${score}/100\nEngine: ${result.engine} (${result.latency_ms.toFixed(1)} ms) | Tổng lỗi: ${result.total_defects}\nChi tiết:\n${detLines}\nKhuyến nghị: ${result.verdict_info.recommendation}`
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // ignore clipboard restrictions
+    }
   }
 
   const runInspect = async () => {
@@ -188,7 +228,29 @@ export const InspectPage: React.FC<InspectPageProps> = ({
         }
 
   return (
-    <div className="space-y-5">
+    <div
+      className="space-y-5"
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDragging(false)
+        const f = e.dataTransfer.files?.[0]
+        if (f && f.type.startsWith('image/')) handleFile(f)
+      }}
+    >
+      {dragging && (
+        <div className="fixed inset-0 z-50 bg-teal-950/70 backdrop-blur-sm flex items-center justify-center pointer-events-none p-6">
+          <div className="rounded-3xl border-2 border-dashed border-teal-400 bg-slate-900/90 px-10 py-8 text-center text-white shadow-2xl">
+            <Upload className="w-10 h-10 text-teal-400 mx-auto mb-2 animate-bounce" />
+            <div className="text-lg font-extrabold">Thả ảnh bo mạch PCB vào đây</div>
+            <div className="text-xs text-slate-300 mt-1">Hệ thống sẽ tự động quét AI ngay lập tức</div>
+          </div>
+        </div>
+      )}
       {/* Top Engine & Action Bar */}
       <div className="aoi-card p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -338,7 +400,11 @@ export const InspectPage: React.FC<InspectPageProps> = ({
             </div>
             <input type="range" min={0.15} max={0.85} step={0.05} value={iou} onChange={(e) => setIou(+e.target.value)} className="w-full accent-teal-600" />
           </div>
-          <div className="flex items-center gap-4 pt-2">
+          <div className="flex items-center gap-3 flex-wrap pt-2">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" checked={autoScan} onChange={(e) => setAutoScan(e.target.checked)} className="accent-teal-600" />
+              Tự quét ảnh mới
+            </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} className="accent-teal-600" />
               Hiện nhãn
@@ -373,23 +439,36 @@ export const InspectPage: React.FC<InspectPageProps> = ({
         )}
       </div>
 
-      {/* Verdict Banner */}
+      {/* Verdict Banner + Smart Board Health Score */}
       {result && (() => {
         const Icon = verdictStyle.icon
+        const healthScore = computeBoardHealthScore(result)
         return (
           <div className={`rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${verdictStyle.soft}`}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 flex-1">
               <div className={`p-2.5 rounded-xl text-white ${verdictStyle.bg} shrink-0`}>
                 <Icon className="w-5 h-5" />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <div className="font-extrabold text-base flex items-center gap-2 flex-wrap">
                   {result.verdict_info.verdict_vi}
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/75 dark:bg-slate-900/75 border border-current/20">
+                    <HeartPulse className="w-3 h-3" />
+                    Chất lượng: {healthScore}/100
+                  </span>
                   <span className="text-xs font-mono font-semibold opacity-75">
                     · {result.engine} · {result.latency_ms.toFixed(1)} ms · {result.total_defects} lỗi
                   </span>
                 </div>
-                <div className="text-xs mt-0.5">{result.verdict_info.reason}</div>
+                <div className="w-full max-w-xs h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden mt-1.5">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      healthScore >= 85 ? 'bg-emerald-500' : healthScore >= 55 ? 'bg-amber-500' : 'bg-red-500'
+                    }`}
+                    style={{ width: `${healthScore}%` }}
+                  />
+                </div>
+                <div className="text-xs mt-1">{result.verdict_info.reason}</div>
                 <div className="text-[11px] opacity-80 mt-0.5">
                   <strong>Khuyến nghị:</strong> {result.verdict_info.recommendation}
                 </div>
@@ -397,25 +476,51 @@ export const InspectPage: React.FC<InspectPageProps> = ({
             </div>
             {result.id && (
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button
+                  onClick={copySummary}
+                  className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1 hover:opacity-90 transition"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? 'Đã copy' : 'Copy báo cáo'}
+                </button>
                 <a
                   href={result.annotated_url || `/api/inspections/${result.id}/image/annotated`}
                   download={`${result.source_name}_detected.jpg`}
-                  className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-current/20 text-xs font-semibold flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1"
                 >
                   <Download className="w-3.5 h-3.5" /> Ảnh lỗi
                 </a>
-                <a
-                  href={`/api/inspections/${result.id}/export/pdf`}
-                  className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-current/20 text-xs font-semibold flex items-center gap-1"
-                >
-                  <FileText className="w-3.5 h-3.5" /> PDF
-                </a>
-                <a
-                  href={`/api/inspections/${result.id}/export/json`}
-                  className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-current/20 text-xs font-semibold flex items-center gap-1"
-                >
-                  <FileJson className="w-3.5 h-3.5" /> JSON
-                </a>
+                {IS_STATIC_MODE ? (
+                  <>
+                    <button
+                      onClick={() => exportInspectionClient(result, 'pdf')}
+                      className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> In / PDF
+                    </button>
+                    <button
+                      onClick={() => exportInspectionClient(result, 'json')}
+                      className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1"
+                    >
+                      <FileJson className="w-3.5 h-3.5" /> JSON
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={`/api/inspections/${result.id}/export/pdf`}
+                      className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> PDF
+                    </a>
+                    <a
+                      href={`/api/inspections/${result.id}/export/json`}
+                      className="px-3 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-current/20 text-xs font-semibold flex items-center gap-1"
+                    >
+                      <FileJson className="w-3.5 h-3.5" /> JSON
+                    </a>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -426,11 +531,25 @@ export const InspectPage: React.FC<InspectPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Interactive Canvas */}
         <div className="lg:col-span-6 aoi-card p-4 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="text-xs font-bold truncate">
               {result?.source_name || uploadedFile?.name || selectedSample?.name || 'Chưa chọn ảnh'}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
+              {result && (
+                <button
+                  onClick={() => setShowRawOnly((r) => !r)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${
+                    showRawOnly
+                      ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
+                      : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                  title="Bật/tắt khung phát hiện để so sánh với ảnh gốc"
+                >
+                  {showRawOnly ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  {showRawOnly ? 'Hiện khung AI' : 'Xem ảnh gốc'}
+                </button>
+              )}
               <button
                 disabled={selectedIdx === null}
                 onClick={() => setZoomMode((z) => !z)}
@@ -442,24 +561,34 @@ export const InspectPage: React.FC<InspectPageProps> = ({
             </div>
           </div>
 
-          {activeImg ? (
-            <DefectCanvas
-              imageUrl={activeImg}
-              width={activeW}
-              height={activeH}
-              detections={result?.detections || []}
-              groundTruth={result?.ground_truth || selectedSample?.ground_truth}
-              showLabels={showLabels}
-              showGt={showGt}
-              selectedIndex={selectedIdx}
-              onSelectIndex={(idx) => setSelectedIdx(idx)}
-              zoomToSelected={zoomMode}
-            />
-          ) : (
-            <div className="aspect-square rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-500">
-              Chọn hoặc tải ảnh bo mạch PCB
-            </div>
-          )}
+          <div className="relative">
+            {activeImg ? (
+              <DefectCanvas
+                imageUrl={activeImg}
+                width={activeW}
+                height={activeH}
+                detections={showRawOnly ? [] : result?.detections || []}
+                groundTruth={showRawOnly ? undefined : result?.ground_truth || selectedSample?.ground_truth}
+                showLabels={showLabels}
+                showGt={showGt}
+                selectedIndex={selectedIdx}
+                onSelectIndex={(idx) => setSelectedIdx(idx)}
+                zoomToSelected={zoomMode}
+              />
+            ) : (
+              <div className="aspect-square rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
+                <Upload className="w-6 h-6 text-teal-500/70" />
+                <span>Kéo thả, dán Ctrl+V, chụp Camera hoặc chọn ảnh mẫu PCB</span>
+              </div>
+            )}
+            {running && (
+              <div className="absolute inset-0 rounded-2xl bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 text-white">
+                <Loader2 className="w-8 h-8 animate-spin text-teal-400" />
+                <div className="text-xs font-bold tracking-wide">AI đang phân tích bo mạch ({engine})...</div>
+                <div className="text-[10px] text-slate-300">Đang xử lý tuần tự an toàn, vui lòng chờ giây lát</div>
+              </div>
+            )}
+          </div>
 
           {result?.ensemble_meta && (
             <div className="text-[11px] aoi-sub px-3 py-2 flex flex-wrap items-center justify-between gap-2">

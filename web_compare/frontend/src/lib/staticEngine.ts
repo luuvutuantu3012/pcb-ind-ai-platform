@@ -29,21 +29,53 @@ const HISTORY_KEY = 'pcb_compare_static_history_v1'
 let _overviewCache: OverviewData | null = null
 let _samplesCache: { test: SampleItem[]; val: SampleItem[] } | null = null
 let _predsCache: Record<string, Record<ModelId, { latency_ms: number; fps: number; detections: Detection[] }>> | null = null
-const _ortSessions: Record<string, ort.InferenceSession> = {}
 
-function configureOrt() {
-  ort.env.wasm.wasmPaths = new URL('ort/', window.location.href).href
-  ort.env.wasm.numThreads = 1
+// Strict single-flight session cache & global mutex queue for ONNX Runtime WASM
+// Prevents "Session already started" when multiple models or rapid clicks execute.
+const _ortSessions: Record<string, ort.InferenceSession> = {}
+const _ortSessionPromises: Record<string, Promise<ort.InferenceSession>> = {}
+let _ortQueue: Promise<any> = Promise.resolve()
+let _ortConfigured = false
+
+function enqueueOrt<T>(task: () => Promise<T>): Promise<T> {
+  const next = _ortQueue.then(task, task)
+  _ortQueue = next.then(
+    () => undefined,
+    () => undefined
+  )
+  return next
 }
 
-async function getSession(modelFile: string): Promise<ort.InferenceSession> {
-  if (_ortSessions[modelFile]) return _ortSessions[modelFile]
-  configureOrt()
-  const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
-    executionProviders: ['wasm'],
-  })
-  _ortSessions[modelFile] = sess
-  return sess
+function yieldFrame(): Promise<void> {
+  return new Promise((r) => setTimeout(r, 16))
+}
+
+function configureOrt() {
+  if (_ortConfigured) return
+  ort.env.wasm.wasmPaths = new URL('ort/', window.location.href).href
+  ort.env.wasm.numThreads = 1
+  ort.env.wasm.proxy = false
+  _ortConfigured = true
+}
+
+function getSession(modelFile: string): Promise<ort.InferenceSession> {
+  if (_ortSessions[modelFile]) return Promise.resolve(_ortSessions[modelFile])
+  if (!_ortSessionPromises[modelFile]) {
+    _ortSessionPromises[modelFile] = enqueueOrt(async () => {
+      configureOrt()
+      await yieldFrame()
+      const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'all',
+      })
+      _ortSessions[modelFile] = sess
+      return sess
+    }).catch((err) => {
+      delete _ortSessionPromises[modelFile]
+      throw err
+    })
+  }
+  return _ortSessionPromises[modelFile]
 }
 
 function iouBox(a: [number, number, number, number], b: [number, number, number, number]): number {
@@ -78,92 +110,127 @@ function nmsByClass(dets: Detection[], iouThr: number): Detection[] {
 }
 
 async function fileToImage(file: File): Promise<{ img: HTMLImageElement; dataUrl: string }> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
+  const rawUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
     reader.onerror = reject
     reader.readAsDataURL(file)
   })
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+  const rawImg = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image()
     el.onload = () => resolve(el)
     el.onerror = reject
-    el.src = dataUrl
+    el.src = rawUrl
   })
-  return { img, dataUrl }
+  // Smoothly downscale huge mobile photos (>1280px) for fast, low-RAM browser inference
+  const maxDim = 1280
+  const ow = rawImg.naturalWidth || rawImg.width
+  const oh = rawImg.naturalHeight || rawImg.height
+  if (Math.max(ow, oh) <= maxDim) {
+    return { img: rawImg, dataUrl: rawUrl }
+  }
+  const sc = maxDim / Math.max(ow, oh)
+  const c = document.createElement('canvas')
+  c.width = Math.round(ow * sc)
+  c.height = Math.round(oh * sc)
+  c.getContext('2d')!.drawImage(rawImg, 0, 0, c.width, c.height)
+  const scaledUrl = c.toDataURL('image/jpeg', 0.92)
+  const scaledImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image()
+    el.onload = () => resolve(el)
+    el.onerror = reject
+    el.src = scaledUrl
+  })
+  return { img: scaledImg, dataUrl: scaledUrl }
 }
 
-async function runOnnxYolo(
+function runOnnxYolo(
   modelFile: string,
   img: HTMLImageElement,
   confThr: number,
   iouThr: number
 ): Promise<{ detections: Detection[]; latency_ms: number }> {
-  const t0 = performance.now()
-  const sess = await getSession(modelFile)
-  const origW = img.naturalWidth || img.width
-  const origH = img.naturalHeight || img.height
-  const size = 640
-  const scale = Math.min(size / origW, size / origH)
-  const newW = Math.round(origW * scale)
-  const newH = Math.round(origH * scale)
-  const padX = Math.floor((size - newW) / 2)
-  const padY = Math.floor((size - newH) / 2)
+  return enqueueOrt(async () => {
+    const sess = await getSession(modelFile)
+    await yieldFrame()
+    const t0 = performance.now()
 
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = 'rgb(114,114,114)'
-  ctx.fillRect(0, 0, size, size)
-  ctx.drawImage(img, padX, padY, newW, newH)
+    const origW = img.naturalWidth || img.width
+    const origH = img.naturalHeight || img.height
+    const size = 640
+    const scale = Math.min(size / origW, size / origH)
+    const newW = Math.round(origW * scale)
+    const newH = Math.round(origH * scale)
+    const padX = Math.floor((size - newW) / 2)
+    const padY = Math.floor((size - newH) / 2)
 
-  const rgba = ctx.getImageData(0, 0, size, size).data
-  const area = size * size
-  const chw = new Float32Array(3 * area)
-  for (let i = 0; i < area; i++) {
-    chw[i] = rgba[i * 4] / 255
-    chw[area + i] = rgba[i * 4 + 1] / 255
-    chw[2 * area + i] = rgba[i * 4 + 2] / 255
-  }
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = 'rgb(114,114,114)'
+    ctx.fillRect(0, 0, size, size)
+    ctx.drawImage(img, padX, padY, newW, newH)
 
-  const tensor = new ort.Tensor('float32', chw, [1, 3, size, size])
-  const outMap = await sess.run({ [sess.inputNames[0]]: tensor })
-  const out = outMap[sess.outputNames[0]]
-  const data = out.data as Float32Array
-  const numAnchors = out.dims[2]
+    const rgba = ctx.getImageData(0, 0, size, size).data
+    const area = size * size
+    const chw = new Float32Array(3 * area)
+    for (let i = 0; i < area; i++) {
+      chw[i] = rgba[i * 4] / 255
+      chw[area + i] = rgba[i * 4 + 1] / 255
+      chw[2 * area + i] = rgba[i * 4 + 2] / 255
+    }
 
-  const raw: Detection[] = []
-  for (let i = 0; i < numAnchors; i++) {
-    let bestCls = 0
-    let bestScore = -1
-    for (let c = 0; c < 8; c++) {
-      const s = data[(4 + c) * numAnchors + i]
-      if (s > bestScore) {
-        bestScore = s
-        bestCls = c
+    const tensor = new ort.Tensor('float32', chw, [1, 3, size, size])
+    let outMap: ort.InferenceSession.OnnxValueMapType | null = null
+    try {
+      outMap = await sess.run({ [sess.inputNames[0]]: tensor })
+      const out = outMap[sess.outputNames[0]]
+      const data = out.data as Float32Array
+      const numAnchors = out.dims[2]
+
+      const raw: Detection[] = []
+      for (let i = 0; i < numAnchors; i++) {
+        let bestCls = 0
+        let bestScore = -1
+        for (let c = 0; c < 8; c++) {
+          const s = data[(4 + c) * numAnchors + i]
+          if (s > bestScore) {
+            bestScore = s
+            bestCls = c
+          }
+        }
+        if (bestScore < confThr) continue
+        const cx = data[i]
+        const cy = data[numAnchors + i]
+        const bw = data[2 * numAnchors + i]
+        const bh = data[3 * numAnchors + i]
+        const x1 = Math.max(0, Math.min(origW, (cx - bw / 2 - padX) / scale))
+        const y1 = Math.max(0, Math.min(origH, (cy - bh / 2 - padY) / scale))
+        const x2 = Math.max(0, Math.min(origW, (cx + bw / 2 - padX) / scale))
+        const y2 = Math.max(0, Math.min(origH, (cy + bh / 2 - padY) / scale))
+        if (x2 - x1 < 2 || y2 - y1 < 2) continue
+        raw.push({
+          class_id: bestCls,
+          class_name: CLASS_NAMES[bestCls] || `class_${bestCls}`,
+          confidence: +bestScore.toFixed(4),
+          bbox: [+x1.toFixed(2), +y1.toFixed(2), +x2.toFixed(2), +y2.toFixed(2)],
+        })
+      }
+      const detections = nmsByClass(raw, iouThr)
+      const latency_ms = +(performance.now() - t0).toFixed(2)
+      return { detections, latency_ms }
+    } finally {
+      try {
+        tensor.dispose()
+        if (outMap) {
+          Object.values(outMap).forEach((v) => v?.dispose?.())
+        }
+      } catch {
+        // ignore dispose errors on older runtimes
       }
     }
-    if (bestScore < confThr) continue
-    const cx = data[i]
-    const cy = data[numAnchors + i]
-    const bw = data[2 * numAnchors + i]
-    const bh = data[3 * numAnchors + i]
-    const x1 = Math.max(0, Math.min(origW, (cx - bw / 2 - padX) / scale))
-    const y1 = Math.max(0, Math.min(origH, (cy - bh / 2 - padY) / scale))
-    const x2 = Math.max(0, Math.min(origW, (cx + bw / 2 - padX) / scale))
-    const y2 = Math.max(0, Math.min(origH, (cy + bh / 2 - padY) / scale))
-    if (x2 - x1 < 2 || y2 - y1 < 2) continue
-    raw.push({
-      class_id: bestCls,
-      class_name: CLASS_NAMES[bestCls] || `class_${bestCls}`,
-      confidence: +bestScore.toFixed(4),
-      bbox: [+x1.toFixed(2), +y1.toFixed(2), +x2.toFixed(2), +y2.toFixed(2)],
-    })
-  }
-  const detections = nmsByClass(raw, iouThr)
-  const latency_ms = +(performance.now() - t0).toFixed(2)
-  return { detections, latency_ms }
+  })
 }
 
 function summarizeModel(
@@ -285,7 +352,6 @@ function buildSummary(
   }
   const avgAgreement = pairVals.length ? +(pairVals.reduce((s, v) => s + v, 0) / pairVals.length).toFixed(4) : 1
 
-  // Consensus clusters
   const clusters: { cls: string; cid: number; boxes: [number, number, number, number][]; confs: number[]; mods: Set<string> }[] = []
   for (const m of MODEL_ORDER) {
     for (const d of models[m].detections) {
@@ -356,8 +422,78 @@ function saveHistory(items: ComparisonRecord[]) {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 30)))
   } catch {
-    // ignore storage quota errors on large base64 uploads
+    // ignore storage quota errors
   }
+}
+
+/** Client-side file download helpers for Static 24/7 mode (no /api/ 404s!) */
+export function downloadBlob(content: string, filename: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function exportComparisonClient(rec: ComparisonRecord, fmt: 'json' | 'csv' | 'md' | 'pdf') {
+  const safeId = rec.id || 'session'
+  if (fmt === 'json') {
+    downloadBlob(JSON.stringify(rec, null, 2), `comparison_${safeId}.json`, 'application/json;charset=utf-8')
+    return
+  }
+  if (fmt === 'csv') {
+    const header = 'id,source_name,mode,conf,iou,fastest_model,avg_agreement,YOLO26n_dets,YOLO26n_ms,YOLOv8n_dets,YOLOv8n_ms,DFINE_dets,DFINE_ms'
+    const row = [
+      safeId,
+      `"${rec.source_name}"`,
+      rec.mode,
+      rec.conf_threshold,
+      rec.iou_threshold,
+      rec.summary.fastest_model || '',
+      rec.summary.avg_pairwise_agreement,
+      rec.models.YOLO26n.summary.total_detections,
+      rec.models.YOLO26n.latency_ms,
+      rec.models.YOLOv8n.summary.total_detections,
+      rec.models.YOLOv8n.latency_ms,
+      rec.models['D-FINE-n'].summary.total_detections,
+      rec.models['D-FINE-n'].latency_ms,
+    ].join(',')
+    downloadBlob('\ufeff' + header + '\n' + row, `comparison_${safeId}.csv`, 'text/csv;charset=utf-8')
+    return
+  }
+  if (fmt === 'md') {
+    const lines = [
+      `# Báo cáo So sánh 3 Mô hình AI — ${rec.source_name}`,
+      `- Thời gian: ${rec.created_at || new Date().toISOString()}`,
+      `- Ngưỡng: Conf=${rec.conf_threshold} · IoU=${rec.iou_threshold} · Đồng thuận: ${(rec.summary.avg_pairwise_agreement * 100).toFixed(1)}%`,
+      '',
+      '| Mô hình | Số lỗi | Conf TB | Độ trễ (ms) | FPS |',
+      '| :--- | :---: | :---: | :---: | :---: |',
+      ...MODEL_ORDER.map((m) => {
+        const mr = rec.models[m]
+        return `| ${m} | ${mr.summary.total_detections} | ${(mr.summary.avg_confidence * 100).toFixed(1)}% | ${mr.latency_ms} | ${mr.fps} |`
+      }),
+    ]
+    downloadBlob(lines.join('\n'), `comparison_${safeId}.md`, 'text/markdown;charset=utf-8')
+    return
+  }
+  // Printable PDF report
+  const win = window.open('', '_blank')
+  if (!win) return
+  win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo So sánh AI - ${rec.source_name}</title>
+  <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;color:#0f3460}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#0f3460;color:#fff}</style>
+  </head><body><h1>BÁO CÁO SO SÁNH 3 MÔ HÌNH AI — PCB-IND v4</h1>
+  <p><strong>Ảnh:</strong> ${rec.source_name} · <strong>Conf:</strong> ${rec.conf_threshold} · <strong>IoU:</strong> ${rec.iou_threshold} · <strong>Đồng thuận TB:</strong> ${(rec.summary.avg_pairwise_agreement * 100).toFixed(1)}%</p>
+  <table><thead><tr><th>Mô hình</th><th>Số lỗi</th><th>Conf TB</th><th>Độ trễ (ms)</th><th>FPS</th><th>Chi tiết lỗi</th></tr></thead><tbody>
+  ${MODEL_ORDER.map((m) => {
+    const mr = rec.models[m]
+    const dets = mr.detections.map((d) => `${d.class_name} (${Math.round(d.confidence * 100)}%)`).join(', ') || 'Không phát hiện'
+    return `<tr><td><b>${m}</b></td><td>${mr.summary.total_detections}</td><td>${(mr.summary.avg_confidence * 100).toFixed(1)}%</td><td>${mr.latency_ms}</td><td>${mr.fps}</td><td>${dets}</td></tr>`
+  }).join('')}
+  </tbody></table><script>window.onload=()=>window.print()</script></body></html>`)
+  win.document.close()
 }
 
 export const staticCompareApi = {
@@ -432,13 +568,11 @@ export const staticCompareApi = {
       width = img.naturalWidth || img.width
       height = img.naturalHeight || img.height
 
-      const [rY8, rY26] = await Promise.all([
-        runOnnxYolo('yolov8n_opt_v2.onnx', img, conf, iou),
-        runOnnxYolo('yolo26n_opt_v2.onnx', img, conf, iou),
-      ])
+      // Strictly sequential ONNX WASM inference (zero "Session already started"!)
+      const rY8 = await runOnnxYolo('yolov8n_opt_v2.onnx', img, conf, iou)
+      const rY26 = await runOnnxYolo('yolo26n_opt_v2.onnx', img, conf, iou)
       models.YOLOv8n = summarizeModel('YOLOv8n', rY8.detections, rY8.latency_ms, width, height, 'live', 'Browser ONNX')
       models.YOLO26n = summarizeModel('YOLO26n', rY26.detections, rY26.latency_ms, width, height, 'live', 'Browser ONNX')
-      // Merge both real ONNX detectors for 3-card completeness on custom browser uploads
       const fused = nmsByClass([...rY8.detections, ...rY26.detections], Math.min(0.55, iou))
       models['D-FINE-n'] = summarizeModel(
         'D-FINE-n',

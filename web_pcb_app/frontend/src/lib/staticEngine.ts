@@ -35,21 +35,53 @@ let _metaCache: MetaResponse | null = null
 let _guideCache: { items: DefectInfo[] } | null = null
 let _samplesCache: { test: SampleItem[]; val: SampleItem[] } | null = null
 let _predsCache: Record<string, Record<string, { latency_ms: number; fps: number; detections: RawDet[] }>> | null = null
-const _ortSessions: Record<string, ort.InferenceSession> = {}
 
-function configureOrt() {
-  ort.env.wasm.wasmPaths = new URL('ort/', window.location.href).href
-  ort.env.wasm.numThreads = 1
+// Strict single-flight session cache & global mutex queue for ONNX Runtime WASM.
+// Guarantees zero "Session already started" crashes even in Ensemble / Batch / rapid scans.
+const _ortSessions: Record<string, ort.InferenceSession> = {}
+const _ortSessionPromises: Record<string, Promise<ort.InferenceSession>> = {}
+let _ortQueue: Promise<any> = Promise.resolve()
+let _ortConfigured = false
+
+function enqueueOrt<T>(task: () => Promise<T>): Promise<T> {
+  const next = _ortQueue.then(task, task)
+  _ortQueue = next.then(
+    () => undefined,
+    () => undefined
+  )
+  return next
 }
 
-async function getSession(modelFile: string): Promise<ort.InferenceSession> {
-  if (_ortSessions[modelFile]) return _ortSessions[modelFile]
-  configureOrt()
-  const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
-    executionProviders: ['wasm'],
-  })
-  _ortSessions[modelFile] = sess
-  return sess
+function yieldFrame(): Promise<void> {
+  return new Promise((r) => setTimeout(r, 16))
+}
+
+function configureOrt() {
+  if (_ortConfigured) return
+  ort.env.wasm.wasmPaths = new URL('ort/', window.location.href).href
+  ort.env.wasm.numThreads = 1
+  ort.env.wasm.proxy = false
+  _ortConfigured = true
+}
+
+function getSession(modelFile: string): Promise<ort.InferenceSession> {
+  if (_ortSessions[modelFile]) return Promise.resolve(_ortSessions[modelFile])
+  if (!_ortSessionPromises[modelFile]) {
+    _ortSessionPromises[modelFile] = enqueueOrt(async () => {
+      configureOrt()
+      await yieldFrame()
+      const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'all',
+      })
+      _ortSessions[modelFile] = sess
+      return sess
+    }).catch((err) => {
+      delete _ortSessionPromises[modelFile]
+      throw err
+    })
+  }
+  return _ortSessionPromises[modelFile]
 }
 
 function iouBox(a: [number, number, number, number], b: [number, number, number, number]): number {
@@ -161,90 +193,124 @@ function weightedBoxesFusion(
 }
 
 async function fileToImage(file: File): Promise<{ img: HTMLImageElement; dataUrl: string }> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
+  const rawUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
     reader.onerror = reject
     reader.readAsDataURL(file)
   })
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+  const rawImg = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image()
     el.onload = () => resolve(el)
     el.onerror = reject
-    el.src = dataUrl
+    el.src = rawUrl
   })
-  return { img, dataUrl }
+  const maxDim = 1280
+  const ow = rawImg.naturalWidth || rawImg.width
+  const oh = rawImg.naturalHeight || rawImg.height
+  if (Math.max(ow, oh) <= maxDim) {
+    return { img: rawImg, dataUrl: rawUrl }
+  }
+  const sc = maxDim / Math.max(ow, oh)
+  const c = document.createElement('canvas')
+  c.width = Math.round(ow * sc)
+  c.height = Math.round(oh * sc)
+  c.getContext('2d')!.drawImage(rawImg, 0, 0, c.width, c.height)
+  const scaledUrl = c.toDataURL('image/jpeg', 0.92)
+  const scaledImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image()
+    el.onload = () => resolve(el)
+    el.onerror = reject
+    el.src = scaledUrl
+  })
+  return { img: scaledImg, dataUrl: scaledUrl }
 }
 
-async function runOnnxYolo(
+function runOnnxYolo(
   modelFile: string,
   img: HTMLImageElement,
   confThr: number,
   iouThr: number
 ): Promise<{ detections: RawDet[]; latency_ms: number }> {
-  const t0 = performance.now()
-  const sess = await getSession(modelFile)
-  const origW = img.naturalWidth || img.width
-  const origH = img.naturalHeight || img.height
-  const size = 640
-  const scale = Math.min(size / origW, size / origH)
-  const newW = Math.round(origW * scale)
-  const newH = Math.round(origH * scale)
-  const padX = Math.floor((size - newW) / 2)
-  const padY = Math.floor((size - newH) / 2)
+  return enqueueOrt(async () => {
+    const sess = await getSession(modelFile)
+    await yieldFrame()
+    const t0 = performance.now()
 
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = 'rgb(114,114,114)'
-  ctx.fillRect(0, 0, size, size)
-  ctx.drawImage(img, padX, padY, newW, newH)
+    const origW = img.naturalWidth || img.width
+    const origH = img.naturalHeight || img.height
+    const size = 640
+    const scale = Math.min(size / origW, size / origH)
+    const newW = Math.round(origW * scale)
+    const newH = Math.round(origH * scale)
+    const padX = Math.floor((size - newW) / 2)
+    const padY = Math.floor((size - newH) / 2)
 
-  const rgba = ctx.getImageData(0, 0, size, size).data
-  const area = size * size
-  const chw = new Float32Array(3 * area)
-  for (let i = 0; i < area; i++) {
-    chw[i] = rgba[i * 4] / 255
-    chw[area + i] = rgba[i * 4 + 1] / 255
-    chw[2 * area + i] = rgba[i * 4 + 2] / 255
-  }
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = 'rgb(114,114,114)'
+    ctx.fillRect(0, 0, size, size)
+    ctx.drawImage(img, padX, padY, newW, newH)
 
-  const tensor = new ort.Tensor('float32', chw, [1, 3, size, size])
-  const outMap = await sess.run({ [sess.inputNames[0]]: tensor })
-  const out = outMap[sess.outputNames[0]]
-  const data = out.data as Float32Array
-  const numAnchors = out.dims[2]
+    const rgba = ctx.getImageData(0, 0, size, size).data
+    const area = size * size
+    const chw = new Float32Array(3 * area)
+    for (let i = 0; i < area; i++) {
+      chw[i] = rgba[i * 4] / 255
+      chw[area + i] = rgba[i * 4 + 1] / 255
+      chw[2 * area + i] = rgba[i * 4 + 2] / 255
+    }
 
-  const raw: RawDet[] = []
-  for (let i = 0; i < numAnchors; i++) {
-    let bestCls = 0
-    let bestScore = -1
-    for (let c = 0; c < 8; c++) {
-      const s = data[(4 + c) * numAnchors + i]
-      if (s > bestScore) {
-        bestScore = s
-        bestCls = c
+    const tensor = new ort.Tensor('float32', chw, [1, 3, size, size])
+    let outMap: ort.InferenceSession.OnnxValueMapType | null = null
+    try {
+      outMap = await sess.run({ [sess.inputNames[0]]: tensor })
+      const out = outMap[sess.outputNames[0]]
+      const data = out.data as Float32Array
+      const numAnchors = out.dims[2]
+
+      const raw: RawDet[] = []
+      for (let i = 0; i < numAnchors; i++) {
+        let bestCls = 0
+        let bestScore = -1
+        for (let c = 0; c < 8; c++) {
+          const s = data[(4 + c) * numAnchors + i]
+          if (s > bestScore) {
+            bestScore = s
+            bestCls = c
+          }
+        }
+        if (bestScore < confThr) continue
+        const cx = data[i]
+        const cy = data[numAnchors + i]
+        const bw = data[2 * numAnchors + i]
+        const bh = data[3 * numAnchors + i]
+        const x1 = Math.max(0, Math.min(origW, (cx - bw / 2 - padX) / scale))
+        const y1 = Math.max(0, Math.min(origH, (cy - bh / 2 - padY) / scale))
+        const x2 = Math.max(0, Math.min(origW, (cx + bw / 2 - padX) / scale))
+        const y2 = Math.max(0, Math.min(origH, (cy + bh / 2 - padY) / scale))
+        if (x2 - x1 < 2 || y2 - y1 < 2) continue
+        raw.push({
+          class_id: bestCls,
+          class_name: CLASS_NAMES[bestCls] || `class_${bestCls}`,
+          confidence: +bestScore.toFixed(4),
+          bbox: [+x1.toFixed(2), +y1.toFixed(2), +x2.toFixed(2), +y2.toFixed(2)],
+        })
+      }
+      return { detections: nmsByClass(raw, iouThr), latency_ms: +(performance.now() - t0).toFixed(2) }
+    } finally {
+      try {
+        tensor.dispose()
+        if (outMap) {
+          Object.values(outMap).forEach((v) => v?.dispose?.())
+        }
+      } catch {
+        // ignore dispose errors
       }
     }
-    if (bestScore < confThr) continue
-    const cx = data[i]
-    const cy = data[numAnchors + i]
-    const bw = data[2 * numAnchors + i]
-    const bh = data[3 * numAnchors + i]
-    const x1 = Math.max(0, Math.min(origW, (cx - bw / 2 - padX) / scale))
-    const y1 = Math.max(0, Math.min(origH, (cy - bh / 2 - padY) / scale))
-    const x2 = Math.max(0, Math.min(origW, (cx + bw / 2 - padX) / scale))
-    const y2 = Math.max(0, Math.min(origH, (cy + bh / 2 - padY) / scale))
-    if (x2 - x1 < 2 || y2 - y1 < 2) continue
-    raw.push({
-      class_id: bestCls,
-      class_name: CLASS_NAMES[bestCls] || `class_${bestCls}`,
-      confidence: +bestScore.toFixed(4),
-      bbox: [+x1.toFixed(2), +y1.toFixed(2), +x2.toFixed(2), +y2.toFixed(2)],
-    })
-  }
-  return { detections: nmsByClass(raw, iouThr), latency_ms: +(performance.now() - t0).toFixed(2) }
+  })
 }
 
 function renderAnnotatedDataUrl(img: HTMLImageElement, dets: DetectionItem[]): string {
@@ -307,6 +373,58 @@ function evaluateVerdict(dets: DetectionItem[]): VerdictInfo {
     reason: 'Không phát hiện khuyết tật bề mặt nào vượt ngưỡng tin cậy.',
     recommendation: 'Bo mạch đạt chuẩn quang học AOI — cho phép đi tiếp sang công đoạn lắp ráp SMT.',
   }
+}
+
+/** Smart board Health Score (0..100) for intuitive QA visualization */
+export function computeBoardHealthScore(rec: InspectionRecord): number {
+  if (rec.total_defects === 0) return 100
+  let penalty = 0
+  for (const d of rec.detections) {
+    if (d.severity === 'critical') penalty += 42
+    else if (d.severity === 'major') penalty += 26
+    else penalty += 10
+    penalty += Math.min(8, d.area_pct * 0.4)
+  }
+  return Math.max(5, Math.round(100 - penalty))
+}
+
+function downloadBlob(content: string, filename: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function exportInspectionClient(rec: InspectionRecord, fmt: 'json' | 'csv' | 'pdf') {
+  const safeId = rec.id || 'aoi'
+  if (fmt === 'json') {
+    downloadBlob(JSON.stringify(rec, null, 2), `pcb_aoi_${safeId}.json`, 'application/json;charset=utf-8')
+    return
+  }
+  if (fmt === 'csv') {
+    const header = 'id,source_name,engine,verdict,total_defects,avg_confidence,latency_ms,defects'
+    const dets = rec.detections.map((d) => `${d.class_name}:${Math.round(d.confidence * 100)}%`).join('; ')
+    const row = [safeId, `"${rec.source_name}"`, rec.engine, rec.verdict, rec.total_defects, rec.avg_confidence, rec.latency_ms, `"${dets}"`].join(',')
+    downloadBlob('\ufeff' + header + '\n' + row, `pcb_aoi_${safeId}.csv`, 'text/csv;charset=utf-8')
+    return
+  }
+  const score = computeBoardHealthScore(rec)
+  const win = window.open('', '_blank')
+  if (!win) return
+  win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu Kiểm Định PCB AOI - ${rec.source_name}</title>
+  <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;color:#0f3460}.badge{display:inline-block;padding:4px 10px;border-radius:6px;color:#fff;font-weight:bold;background:${rec.verdict === 'PASS' ? '#059669' : rec.verdict === 'WARNING' ? '#d97706' : '#dc2626'}}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#0f3460;color:#fff}img{max-width:340px;border:1px solid #cbd5e1;border-radius:8px;margin-top:10px}</style>
+  </head><body><h1>PHIẾU KIỂM ĐỊNH QUANG HỌC PCB AOI</h1>
+  <p><span class="badge">${rec.verdict_info.verdict_vi} · Điểm chất lượng: ${score}/100</span></p>
+  <p><strong>Ảnh:</strong> ${rec.source_name} · <strong>Engine:</strong> ${rec.engine} · <strong>Độ trễ:</strong> ${rec.latency_ms} ms · <strong>Tổng lỗi:</strong> ${rec.total_defects}</p>
+  <p><strong>Khuyến nghị kỹ thuật:</strong> ${rec.verdict_info.recommendation}</p>
+  ${rec.annotated_url ? `<img src="${rec.annotated_url}" />` : ''}
+  <table><thead><tr><th>#</th><th>Loại lỗi</th><th>Mức độ</th><th>Độ tin cậy</th><th>Kích thước</th></tr></thead><tbody>
+  ${rec.detections.map((d, i) => `<tr><td>${i + 1}</td><td><b>${d.label_vi}</b> (${d.class_name})</td><td>${d.severity_vi}</td><td>${(d.confidence * 100).toFixed(1)}%</td><td>${d.width_px}×${d.height_px}px (${d.area_pct}%)</td></tr>`).join('') || '<tr><td colspan="5">Không phát hiện lỗi (Bo mạch đạt chuẩn)</td></tr>'}
+  </tbody></table><script>window.onload=()=>window.print()</script></body></html>`)
+  win.document.close()
 }
 
 function loadHistory(): InspectionRecord[] {
@@ -404,11 +522,10 @@ export const staticAoiApi = {
         rawDets = r.detections
         latency_ms = r.latency_ms
       } else {
+        // Strictly sequential ONNX WASM inference (zero "Session already started"!)
         const preConf = Math.max(0.08, params.conf * 0.5)
-        const [r8, r26] = await Promise.all([
-          runOnnxYolo('yolov8n_opt_v2.onnx', img, preConf, 0.65),
-          runOnnxYolo('yolo26n_opt_v2.onnx', img, preConf, 0.65),
-        ])
+        const r8 = await runOnnxYolo('yolov8n_opt_v2.onnx', img, preConf, 0.65)
+        const r26 = await runOnnxYolo('yolo26n_opt_v2.onnx', img, preConf, 0.65)
         latency_ms = +(r8.latency_ms + r26.latency_ms).toFixed(2)
         const fused = weightedBoxesFusion(
           [

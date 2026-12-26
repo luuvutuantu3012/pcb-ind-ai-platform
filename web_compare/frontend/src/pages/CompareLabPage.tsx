@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Brain,
   Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   Download,
   Eye,
   FileJson,
@@ -20,7 +22,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { AnnotatedCanvas } from '../components/AnnotatedCanvas'
-import { api, fmtMs, fmtPct } from '../lib/api'
+import { api, fmtMs, fmtPct, IS_STATIC_MODE } from '../lib/api'
+import { exportComparisonClient } from '../lib/staticEngine'
 import {
   MODEL_COLORS,
   MODEL_ORDER,
@@ -68,6 +71,8 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
   const [hoverIdxByModel, setHoverIdxByModel] = useState<Record<string, number | null>>({})
   const [viewFilter, setViewFilter] = useState<'all' | ModelId>('all')
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
@@ -178,8 +183,46 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
   const activeHeight = result?.image_height || selectedSample?.height || 300
   const activeGt = result?.ground_truth ?? (selectedSample ? selectedSample.ground_truth : null)
 
+  const copyCompareSummary = async () => {
+    if (!result) return
+    const rows = MODEL_ORDER.map((m) => {
+      const mr = result.models[m]
+      return `  - ${m}: ${mr.summary.total_detections} lỗi (${mr.latency_ms.toFixed(1)} ms · Conf TB ${(mr.summary.avg_confidence * 100).toFixed(1)}%)`
+    }).join('\n')
+    const txt = `[PCB-IND AI Lab] ${result.source_name}\nĐồng thuận 3 mô hình: ${(result.summary.avg_pairwise_agreement * 100).toFixed(1)}% | Nhanh nhất: ${result.summary.fastest_model || '—'}\n${rows}`
+    try {
+      await navigator.clipboard.writeText(txt)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // ignore
+    }
+  }
+
   return (
-    <div className="space-y-5">
+    <div
+      className="space-y-5"
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDragging(false)
+        const f = e.dataTransfer.files?.[0]
+        if (f && f.type.startsWith('image/')) handleFilePick(f)
+      }}
+    >
+      {dragging && (
+        <div className="fixed inset-0 z-50 bg-cyan-950/70 backdrop-blur-sm flex items-center justify-center pointer-events-none p-6">
+          <div className="rounded-3xl border-2 border-dashed border-cyan-400 bg-slate-900/90 px-10 py-8 text-center text-white shadow-2xl">
+            <Upload className="w-10 h-10 text-cyan-400 mx-auto mb-2 animate-bounce" />
+            <div className="text-lg font-extrabold">Thả ảnh PCB vào Phòng Lab</div>
+            <div className="text-xs text-slate-300 mt-1">So sánh song song 3 mô hình AI ngay lập tức</div>
+          </div>
+        </div>
+      )}
       {/* Control Panel */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -413,30 +456,68 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
           </div>
           {result.id && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <a
-                href={`/api/comparisons/${result.id}/export/pdf`}
-                className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-[11px] font-semibold flex items-center gap-1"
+              <button
+                onClick={copyCompareSummary}
+                className="px-2.5 py-1.5 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-500 text-[11px] font-semibold flex items-center gap-1"
               >
-                <FileText className="w-3.5 h-3.5" /> PDF
-              </a>
-              <a
-                href={`/api/comparisons/${result.id}/export/md`}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1"
-              >
-                <Download className="w-3.5 h-3.5" /> MD
-              </a>
-              <a
-                href={`/api/comparisons/${result.id}/export/csv`}
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[11px] font-semibold flex items-center gap-1"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" /> CSV
-              </a>
-              <a
-                href={`/api/comparisons/${result.id}/export/json`}
-                className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-500 text-[11px] font-semibold flex items-center gap-1"
-              >
-                <FileJson className="w-3.5 h-3.5" /> JSON
-              </a>
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Đã copy' : 'Copy'}
+              </button>
+              {IS_STATIC_MODE ? (
+                <>
+                  <button
+                    onClick={() => exportComparisonClient(result, 'pdf')}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileText className="w-3.5 h-3.5" /> PDF
+                  </button>
+                  <button
+                    onClick={() => exportComparisonClient(result, 'md')}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" /> MD
+                  </button>
+                  <button
+                    onClick={() => exportComparisonClient(result, 'csv')}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" /> CSV
+                  </button>
+                  <button
+                    onClick={() => exportComparisonClient(result, 'json')}
+                    className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileJson className="w-3.5 h-3.5" /> JSON
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={`/api/comparisons/${result.id}/export/pdf`}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileText className="w-3.5 h-3.5" /> PDF
+                  </a>
+                  <a
+                    href={`/api/comparisons/${result.id}/export/md`}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" /> MD
+                  </a>
+                  <a
+                    href={`/api/comparisons/${result.id}/export/csv`}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" /> CSV
+                  </a>
+                  <a
+                    href={`/api/comparisons/${result.id}/export/json`}
+                    className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-500 text-[11px] font-semibold flex items-center gap-1"
+                  >
+                    <FileJson className="w-3.5 h-3.5" /> JSON
+                  </a>
+                </>
+              )}
             </div>
           )}
         </div>
