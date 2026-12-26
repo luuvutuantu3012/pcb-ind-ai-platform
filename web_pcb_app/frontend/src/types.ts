@@ -21,7 +21,7 @@ export interface DefectInfo {
 }
 
 export interface EngineOption {
-  id: 'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'YOLOv8s' | 'D-FINE-n'
+  id: 'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'D-FINE-n'
   name: string
   badge: string
   desc: string

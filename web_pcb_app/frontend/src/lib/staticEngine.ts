@@ -399,7 +399,7 @@ export const staticAoiApi = {
         const r = await runOnnxYolo('yolo26n_opt_v2.onnx', img, params.conf, params.iou)
         rawDets = r.detections
         latency_ms = r.latency_ms
-      } else if (params.engine === 'YOLOv8n' || params.engine === 'YOLOv8s') {
+      } else if (params.engine === 'YOLOv8n') {
         const r = await runOnnxYolo('yolov8n_opt_v2.onnx', img, params.conf, params.iou)
         rawDets = r.detections
         latency_ms = r.latency_ms
@@ -422,7 +422,6 @@ export const staticAoiApi = {
           per_model_counts: {
             YOLOv8n: r8.detections.filter((d) => d.confidence >= params.conf).length,
             YOLO26n: r26.detections.filter((d) => d.confidence >= params.conf).length,
-            YOLOv8s: r8.detections.filter((d) => d.confidence >= params.conf).length,
             'D-FINE-n': rawDets.length,
           },
           min_votes: 2,
@@ -457,8 +456,7 @@ export const staticAoiApi = {
       const weights: [string, number][] = [
         ['D-FINE-n', 1.4],
         ['YOLOv8n', 1.25],
-        ['YOLOv8s', 0.9],
-        ['YOLO26n', 0.85],
+        ['YOLO26n', 0.95],
       ]
       if (params.engine === 'Ensemble' || params.engine === 'Ensemble-TTA') {
         const preConf = Math.max(0.05, Math.min(0.15, params.conf * 0.5))

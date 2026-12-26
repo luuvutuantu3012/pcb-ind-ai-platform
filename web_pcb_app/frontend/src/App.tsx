@@ -67,7 +67,7 @@ export function App() {
                 PCB AOI <span className="text-teal-400">Inspector</span>
               </div>
               <div className="text-[10px] text-slate-400 mt-0.5 hidden sm:block">
-                AI Kiểm định 8 loại lỗi bo mạch · 6 Engines
+                AI Kiểm định 8 loại lỗi bo mạch · 5 Engines
               </div>
             </div>
           </button>
@@ -109,7 +109,7 @@ export function App() {
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-[11px] font-semibold text-cyan-300 border border-cyan-500/25 transition"
-              title="Mở Web So sánh 4 mô hình AI"
+              title="Mở Web So sánh 3 mô hình AI"
             >
               <span className="hidden sm:inline">Web</span> So sánh AI
               <ExternalLink className="w-3 h-3" />
@@ -138,7 +138,7 @@ export function App() {
         ) : !meta ? (
           <div className="py-24 flex flex-col items-center gap-3 text-slate-500">
             <Loader2 className="w-8 h-8 animate-spin text-teal-500" />
-            <div className="text-xs font-medium">Đang khởi động hệ thống AOI 6 Engines...</div>
+            <div className="text-xs font-medium">Đang khởi động hệ thống AOI 5 Engines...</div>
           </div>
         ) : (
           <>
@@ -162,7 +162,7 @@ export function App() {
       </main>
 
       <footer className="hidden lg:block border-t border-slate-200 dark:border-slate-800 py-4 text-center text-[11px] text-slate-500">
-        PCB AOI Inspector · Ứng dụng phân biệt 8 loại lỗi PCB (Ensemble WBF 4 Mô hình) · Hỗ trợ kiểm tra quang học AOI.
+        PCB AOI Inspector · Ứng dụng phân biệt 8 loại lỗi PCB (Ensemble WBF 3 Mô hình) · Hỗ trợ kiểm tra quang học AOI.
       </footer>
 
       {/* Mobile / Tablet Native Bottom Navigation Bar */}

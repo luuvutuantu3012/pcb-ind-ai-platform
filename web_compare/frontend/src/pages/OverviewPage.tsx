@@ -95,42 +95,36 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
             metric: 'mAP@50',
             YOLO26n: +(splitData.YOLO26n.map50 * 100).toFixed(1),
             YOLOv8n: +(splitData.YOLOv8n.map50 * 100).toFixed(1),
-            YOLOv8s: +(splitData.YOLOv8s.map50 * 100).toFixed(1),
             'D-FINE-n': +(splitData['D-FINE-n'].map50 * 100).toFixed(1),
           },
           {
             metric: 'mAP@50:95',
             YOLO26n: +(splitData.YOLO26n.map50_95 * 100).toFixed(1),
             YOLOv8n: +(splitData.YOLOv8n.map50_95 * 100).toFixed(1),
-            YOLOv8s: +(splitData.YOLOv8s.map50_95 * 100).toFixed(1),
             'D-FINE-n': +(splitData['D-FINE-n'].map50_95 * 100).toFixed(1),
           },
           {
             metric: 'mAP@75',
             YOLO26n: +(splitData.YOLO26n.map75 * 100).toFixed(1),
             YOLOv8n: +(splitData.YOLOv8n.map75 * 100).toFixed(1),
-            YOLOv8s: +(splitData.YOLOv8s.map75 * 100).toFixed(1),
             'D-FINE-n': +(splitData['D-FINE-n'].map75 * 100).toFixed(1),
           },
           {
             metric: 'AR@100',
             YOLO26n: +(splitData.YOLO26n.ar100 * 100).toFixed(1),
             YOLOv8n: +(splitData.YOLOv8n.ar100 * 100).toFixed(1),
-            YOLOv8s: +(splitData.YOLOv8s.ar100 * 100).toFixed(1),
             'D-FINE-n': +(splitData['D-FINE-n'].ar100 * 100).toFixed(1),
           },
           {
             metric: 'Best F1',
             YOLO26n: +(splitData.YOLO26n.metrics_best_f1.f1 * 100).toFixed(1),
             YOLOv8n: +(splitData.YOLOv8n.metrics_best_f1.f1 * 100).toFixed(1),
-            YOLOv8s: +(splitData.YOLOv8s.metrics_best_f1.f1 * 100).toFixed(1),
             'D-FINE-n': +(splitData['D-FINE-n'].metrics_best_f1.f1 * 100).toFixed(1),
           },
           {
             metric: 'Tốc độ',
             YOLO26n: +((splitData.YOLO26n.fps / maxFps) * 100).toFixed(1),
             YOLOv8n: +((splitData.YOLOv8n.fps / maxFps) * 100).toFixed(1),
-            YOLOv8s: +((splitData.YOLOv8s.fps / maxFps) * 100).toFixed(1),
             'D-FINE-n': +((splitData['D-FINE-n'].fps / maxFps) * 100).toFixed(1),
           },
         ]
@@ -143,7 +137,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           name: 'mAP@50',
           YOLO26n: +(splitData.YOLO26n.map50 * 100).toFixed(2),
           YOLOv8n: +(splitData.YOLOv8n.map50 * 100).toFixed(2),
-          YOLOv8s: +(splitData.YOLOv8s.map50 * 100).toFixed(2),
           'D-FINE-n': +(splitData['D-FINE-n'].map50 * 100).toFixed(2),
           ...(ensembleWbf ? { 'Ensemble-WBF': +(ensembleWbf.map50 * 100).toFixed(2) } : {}),
         },
@@ -151,7 +144,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           name: 'mAP@50:95',
           YOLO26n: +(splitData.YOLO26n.map50_95 * 100).toFixed(2),
           YOLOv8n: +(splitData.YOLOv8n.map50_95 * 100).toFixed(2),
-          YOLOv8s: +(splitData.YOLOv8s.map50_95 * 100).toFixed(2),
           'D-FINE-n': +(splitData['D-FINE-n'].map50_95 * 100).toFixed(2),
           ...(ensembleWbf ? { 'Ensemble-WBF': +(ensembleWbf.map50_95 * 100).toFixed(2) } : {}),
         },
@@ -159,7 +151,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           name: 'mAP@75',
           YOLO26n: +(splitData.YOLO26n.map75 * 100).toFixed(2),
           YOLOv8n: +(splitData.YOLOv8n.map75 * 100).toFixed(2),
-          YOLOv8s: +(splitData.YOLOv8s.map75 * 100).toFixed(2),
           'D-FINE-n': +(splitData['D-FINE-n'].map75 * 100).toFixed(2),
           ...(ensembleWbf ? { 'Ensemble-WBF': +(ensembleWbf.map75 * 100).toFixed(2) } : {}),
         },
@@ -167,7 +158,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           name: 'AR@100',
           YOLO26n: +(splitData.YOLO26n.ar100 * 100).toFixed(2),
           YOLOv8n: +(splitData.YOLOv8n.ar100 * 100).toFixed(2),
-          YOLOv8s: +(splitData.YOLOv8s.ar100 * 100).toFixed(2),
           'D-FINE-n': +(splitData['D-FINE-n'].map50 ? splitData['D-FINE-n'].ar100 * 100 : 0).toFixed(2),
           ...(ensembleWbf ? { 'Ensemble-WBF': +(ensembleWbf.ar100 * 100).toFixed(2) } : {}),
         },
@@ -175,7 +165,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           name: 'Best F1',
           YOLO26n: +(splitData.YOLO26n.metrics_best_f1.f1 * 100).toFixed(2),
           YOLOv8n: +(splitData.YOLOv8n.metrics_best_f1.f1 * 100).toFixed(2),
-          YOLOv8s: +(splitData.YOLOv8s.metrics_best_f1.f1 * 100).toFixed(2),
           'D-FINE-n': +(splitData['D-FINE-n'].metrics_best_f1.f1 * 100).toFixed(2),
           ...(ensembleWbf ? { 'Ensemble-WBF': +(ensembleWbf.metrics_best_f1.f1 * 100).toFixed(2) } : {}),
         },
@@ -195,11 +184,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border border-cyan-500/20">
               <Sparkles className="w-3.5 h-3.5" />
-              PCB-IND v4 · So sánh hợp nhất 4 mô hình Object Detection thực tế
+              PCB-IND v4 · So sánh hợp nhất 3 mô hình Object Detection thực tế
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               YOLO26n <span className="text-slate-400 font-normal">·</span> YOLOv8n{' '}
-              <span className="text-slate-400 font-normal">·</span> YOLOv8s{' '}
               <span className="text-slate-400 font-normal">·</span> D-FINE-n
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -294,7 +282,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
           </div>
           <div className="text-[11px] sm:text-xs text-slate-500 mt-1 truncate metric-value">
             {ensembleWbf
-              ? `mAP@50:95 ${fmtPct(ensembleWbf.map50_95, 1)} · 4 mô hình`
+              ? `mAP@50:95 ${fmtPct(ensembleWbf.map50_95, 1)} · 3 mô hình`
               : `${data.runtime.gpu_name || 'CPU'}`}
           </div>
         </div>
@@ -305,13 +293,13 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
         const advisorMap = {
           accuracy: {
             label: 'Chính xác tối đa (QA / Lab)',
-            winner: ensembleWbf ? 'Ensemble WBF (4 mô hình)' : 'D-FINE-n',
+            winner: ensembleWbf ? 'Ensemble WBF (3 mô hình)' : 'D-FINE-n',
             accent: '#10b981',
             stat1: ensembleWbf ? `${fmtPct(ensembleWbf.map50)} mAP@50` : fmtPct(splitData['D-FINE-n'].map50),
             stat2: ensembleWbf ? `${fmtPct(ensembleWbf.map50_95)} mAP@50:95` : fmtPct(splitData['D-FINE-n'].map50_95),
             stat3: ensembleWbf ? `${fmtPct(ensembleWbf.metrics_best_f1.f1)} Best F1` : fmtPct(splitData['D-FINE-n'].metrics_best_f1.f1),
             reason:
-              'Hợp nhất dự đoán từ cả 4 kiến trúc CNN + Transformer giúp loại bỏ báo động giả và đẩy mAP@50 lên cao nhất trên cả tập TEST lẫn VAL.',
+              'Hợp nhất dự đoán từ cả 3 kiến trúc CNN + Transformer giúp loại bỏ báo động giả và đẩy mAP@50 lên cao nhất trên cả tập TEST lẫn VAL.',
             ctaLabel: data.pcb_app_url ? 'Chạy Ensemble ở Web AOI' : 'Mở Phòng Lab',
             ctaHref: data.pcb_app_url || null,
           },
@@ -434,8 +422,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
         )
       })()}
 
-      {/* 4 Model Podium Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* 3 Model Podium Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {data.models.map((spec) => {
           const mid = spec.id
           const tr = data.training[mid]
@@ -601,7 +589,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold text-sm text-emerald-500 flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                      Ensemble WBF (4 models)
+                      Ensemble WBF (3 models)
                     </span>
                     <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-300">
                       {fmtMs(ensembleWbf.latency_ms_mean)}
@@ -691,7 +679,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                       Ensemble WBF
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
-                        4 models
+                        3 models
                       </span>
                     </td>
                     <td className="py-3 px-3 text-right font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -743,7 +731,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 10 }} />
                   <Radar name="YOLO26n" dataKey="YOLO26n" stroke={MODEL_COLORS.YOLO26n} fill={MODEL_COLORS.YOLO26n} fillOpacity={0.14} strokeWidth={2} />
                   <Radar name="YOLOv8n" dataKey="YOLOv8n" stroke={MODEL_COLORS.YOLOv8n} fill={MODEL_COLORS.YOLOv8n} fillOpacity={0.14} strokeWidth={2} />
-                  <Radar name="YOLOv8s" dataKey="YOLOv8s" stroke={MODEL_COLORS.YOLOv8s} fill={MODEL_COLORS.YOLOv8s} fillOpacity={0.14} strokeWidth={2} />
                   <Radar name="D-FINE-n" dataKey="D-FINE-n" stroke={MODEL_COLORS['D-FINE-n']} fill={MODEL_COLORS['D-FINE-n']} fillOpacity={0.14} strokeWidth={2} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Tooltip
@@ -770,7 +757,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ data, onNavigate }) 
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="YOLO26n" fill={MODEL_COLORS.YOLO26n} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="YOLOv8n" fill={MODEL_COLORS.YOLOv8n} radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="YOLOv8s" fill={MODEL_COLORS.YOLOv8s} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="D-FINE-n" fill={MODEL_COLORS['D-FINE-n']} radius={[4, 4, 0, 0]} />
                   {ensembleWbf && (
                     <Bar dataKey="Ensemble-WBF" name="Ensemble WBF" fill="#10b981" radius={[5, 5, 0, 0]} />

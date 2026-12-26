@@ -42,7 +42,6 @@ export const PerClassPage: React.FC<PerClassPageProps> = ({ data }) => {
     gt_count: c.gt_count,
     YOLO26n: +((splitData.YOLO26n.per_class[idx]?.[metric] || 0) * 100).toFixed(2),
     YOLOv8n: +((splitData.YOLOv8n.per_class[idx]?.[metric] || 0) * 100).toFixed(2),
-    YOLOv8s: +((splitData.YOLOv8s.per_class[idx]?.[metric] || 0) * 100).toFixed(2),
     'D-FINE-n': +((splitData['D-FINE-n'].per_class[idx]?.[metric] || 0) * 100).toFixed(2),
     ...(ensembleWbf
       ? { 'Ensemble-WBF': +((ensembleWbf.per_class[idx]?.[metric] || 0) * 100).toFixed(2) }
@@ -54,21 +53,18 @@ export const PerClassPage: React.FC<PerClassPageProps> = ({ data }) => {
       scale: 'Small (<32²)',
       YOLO26n: +(splitData.YOLO26n.map_small * 100).toFixed(2),
       YOLOv8n: +(splitData.YOLOv8n.map_small * 100).toFixed(2),
-      YOLOv8s: +(splitData.YOLOv8s.map_small * 100).toFixed(2),
       'D-FINE-n': +(splitData['D-FINE-n'].map_small * 100).toFixed(2),
     },
     {
       scale: 'Medium (32²–96²)',
       YOLO26n: +(splitData.YOLO26n.map_medium * 100).toFixed(2),
       YOLOv8n: +(splitData.YOLOv8n.map_medium * 100).toFixed(2),
-      YOLOv8s: +(splitData.YOLOv8s.map_medium * 100).toFixed(2),
       'D-FINE-n': +(splitData['D-FINE-n'].map_medium * 100).toFixed(2),
     },
     {
       scale: 'Large (>96²)',
       YOLO26n: +(splitData.YOLO26n.map_large * 100).toFixed(2),
       YOLOv8n: +(splitData.YOLOv8n.map_large * 100).toFixed(2),
-      YOLOv8s: +(splitData.YOLOv8s.map_large * 100).toFixed(2),
       'D-FINE-n': +(splitData['D-FINE-n'].map_large * 100).toFixed(2),
     },
   ]

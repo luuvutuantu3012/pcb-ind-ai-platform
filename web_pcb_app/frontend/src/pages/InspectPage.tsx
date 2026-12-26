@@ -37,7 +37,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
   onClearLoaded,
   onSaved,
 }) => {
-  const [engine, setEngine] = useState<'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'YOLOv8s' | 'D-FINE-n'>('Ensemble')
+  const [engine, setEngine] = useState<'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'D-FINE-n'>('Ensemble')
   const [conf, setConf] = useState(0.35)
   const [iou, setIou] = useState(0.45)
   const [mode, setMode] = useState<'live' | 'demo'>('live')
@@ -257,7 +257,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-teal-500" /> Chế độ nhanh:
             </span>
             {[
-              { id: 'Ensemble' as const, label: 'Chuẩn nhất (WBF 4 AI)' },
+              { id: 'Ensemble' as const, label: 'Chuẩn nhất (WBF 3 AI)' },
               { id: 'YOLOv8n' as const, label: 'Siêu nhanh (>100 FPS)' },
               { id: 'D-FINE-n' as const, label: 'Bắt lỗi khó (D-FINE)' },
               { id: 'Ensemble-TTA' as const, label: 'Tối đa (WBF+TTA)' },
@@ -279,7 +279,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
             onClick={() => setShowAllEngines((v) => !v)}
             className="sm:hidden text-[11px] font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1"
           >
-            {showAllEngines ? 'Ẩn 6 engine' : 'Xem đủ 6 engine'}
+            {showAllEngines ? 'Ẩn 5 engine' : 'Xem đủ 5 engine'}
             {showAllEngines ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
@@ -464,12 +464,11 @@ export const InspectPage: React.FC<InspectPageProps> = ({
           {result?.ensemble_meta && (
             <div className="text-[11px] aoi-sub px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-teal-700 dark:text-teal-300">
-                Tổng hợp Weighted Boxes Fusion (4 mô hình):
+                Tổng hợp Weighted Boxes Fusion (3 mô hình):
               </span>
               <span className="font-mono text-slate-500">
                 YOLO26n: {result.ensemble_meta.per_model_counts.YOLO26n} · YOLOv8n:{' '}
-                {result.ensemble_meta.per_model_counts.YOLOv8n} · YOLOv8s:{' '}
-                {result.ensemble_meta.per_model_counts.YOLOv8s ?? 0} · D-FINE-n:{' '}
+                {result.ensemble_meta.per_model_counts.YOLOv8n} · D-FINE-n:{' '}
                 {result.ensemble_meta.per_model_counts['D-FINE-n']}
               </span>
             </div>
@@ -529,7 +528,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
                             </span>
                             {d.votes && (
                               <span className="text-[10px] font-mono text-teal-600 dark:text-teal-400 font-semibold">
-                                Vote {d.votes}/4
+                                Vote {d.votes}/3
                               </span>
                             )}
                             <span className="text-[10px] text-slate-400 font-mono">

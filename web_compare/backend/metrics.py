@@ -183,7 +183,6 @@ def load_all_training() -> dict[str, dict[str, Any]]:
     return {
         "YOLO26n": load_yolo_training("YOLO26n"),
         "YOLOv8n": load_yolo_training("YOLOv8n"),
-        "YOLOv8s": load_yolo_training("YOLOv8s"),
         "D-FINE-n": load_dfine_training(),
     }
 

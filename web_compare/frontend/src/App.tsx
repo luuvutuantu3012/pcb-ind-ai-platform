@@ -28,7 +28,7 @@ import type { ComparisonRecord, OverviewData } from './types'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Tổng quan', short: 'Tổng quan', icon: LayoutDashboard, desc: 'Bảng điều khiển, Trợ lý AI & Benchmark' },
-  { id: 'lab', label: 'So sánh trực tiếp', short: 'Lab 4 AI', icon: Zap, desc: 'Chạy 4 mô hình song song & chụp ảnh PCB' },
+  { id: 'lab', label: 'So sánh trực tiếp', short: 'Lab 3 AI', icon: Zap, desc: 'Chạy 3 mô hình song song & chụp ảnh PCB' },
   { id: 'training', label: 'Huấn luyện & Curves', short: 'Curves', icon: TrendingUp, desc: 'Biểu đồ hội tụ Loss, mAP & Confusion Matrix' },
   { id: 'perclass', label: 'Phân tích 8 lỗi', short: '8 Lỗi', icon: BarChart3, desc: 'Chi tiết AP@50 từng lớp lỗi PCB' },
   { id: 'history', label: 'Lịch sử & Xuất', short: 'Lịch sử', icon: History, desc: 'Xem lại phiên so sánh & xuất PDF/CSV' },
@@ -98,7 +98,7 @@ export function App() {
       base.push({
         id: 'ext-aoi',
         title: 'Mở Ứng dụng Kiểm định PCB AOI',
-        subtitle: 'Phân loại lỗi công nghiệp 6 engine (Ensemble WBF + TTA)',
+        subtitle: 'Phân loại lỗi công nghiệp 5 engine (Ensemble WBF + TTA)',
         icon: ExternalLink,
         action: () => {
           window.open(data.pcb_app_url, '_blank', 'noopener,noreferrer')
@@ -142,7 +142,7 @@ export function App() {
                 PCB-IND <span className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">AI Lab</span>
               </div>
               <div className="text-[10px] text-slate-500 font-mono mt-0.5 hidden xs:block sm:block">
-                4 Models · Ensemble WBF
+                3 Models · Ensemble WBF
               </div>
             </div>
           </button>
@@ -232,7 +232,7 @@ export function App() {
               <Loader2 className="w-9 h-9 animate-spin text-cyan-500" />
               <Sparkles className="w-4 h-4 text-violet-400 absolute -top-1 -right-1 animate-pulse" />
             </div>
-            <div className="text-sm font-medium">Đang tải dữ liệu 4 mô hình AI & Benchmark...</div>
+            <div className="text-sm font-medium">Đang tải dữ liệu 3 mô hình AI & Benchmark...</div>
           </div>
         ) : error || !data ? (
           <div className="glass-panel p-8 text-center space-y-3">
@@ -277,7 +277,7 @@ export function App() {
 
       {/* Desktop Footer */}
       <footer className="hidden lg:block border-t border-slate-200/80 dark:border-slate-800/80 py-4 text-center text-[11px] text-slate-500">
-        PCB-IND v4 AI Comparison Platform · YOLO26n · YOLOv8n · YOLOv8s · D-FINE-n · Ensemble WBF (4 Models)
+        PCB-IND v4 AI Comparison Platform · YOLO26n · YOLOv8n · D-FINE-n · Ensemble WBF (3 Models)
       </footer>
 
       {/* Mobile / Tablet Native Bottom Navigation Bar */}

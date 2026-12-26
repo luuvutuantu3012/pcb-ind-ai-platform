@@ -66,9 +66,6 @@ def export_csv(records: list[dict[str, Any]]) -> str:
         "YOLOv8n_dets",
         "YOLOv8n_latency_ms",
         "YOLOv8n_avg_conf",
-        "YOLOv8s_dets",
-        "YOLOv8s_latency_ms",
-        "YOLOv8s_avg_conf",
         "D-FINE-n_dets",
         "D-FINE-n_latency_ms",
         "D-FINE-n_avg_conf",
@@ -101,7 +98,7 @@ def export_csv(records: list[dict[str, Any]]) -> str:
 
 def export_markdown(record: dict[str, Any]) -> str:
     lines = [
-        f"# Báo cáo so sánh 4 mô hình AI — `{record.get('source_name', '')}`",
+        f"# Báo cáo so sánh 3 mô hình AI — `{record.get('source_name', '')}`",
         "",
         f"- **Mã phiên:** `{record.get('id', '')}`",
         f"- **Thời gian:** {record.get('created_at', '')}",
@@ -181,8 +178,8 @@ def create_comparison_pdf(record: dict[str, Any]) -> Path:
     cell_h = ParagraphStyle("CH", parent=base["Normal"], fontName=FONT_BOLD, fontSize=8, textColor=colors.white)
 
     story: list[Any] = [
-        Paragraph("BÁO CÁO SO SÁNH 4 MÔ HÌNH AI — PCB-IND v4", title_st),
-        Paragraph(f"YOLO26n  •  YOLOv8n  •  YOLOv8s  •  D-FINE-n   |   Xuất lúc: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", sub_st),
+        Paragraph("BÁO CÁO SO SÁNH 3 MÔ HÌNH AI — PCB-IND v4", title_st),
+        Paragraph(f"YOLO26n  •  YOLOv8n  •  D-FINE-n   |   Xuất lúc: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", sub_st),
     ]
 
     meta = [

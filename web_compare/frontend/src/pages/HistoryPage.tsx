@@ -117,7 +117,6 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                   <th className="py-2.5 px-2 text-center">Chế độ</th>
                   <th className="py-2.5 px-2 text-right">YOLO26n</th>
                   <th className="py-2.5 px-2 text-right">YOLOv8n</th>
-                  <th className="py-2.5 px-2 text-right">YOLOv8s</th>
                   <th className="py-2.5 px-2 text-right">D-FINE-n</th>
                   <th className="py-2.5 px-2 text-right">Đồng thuận</th>
                   <th className="py-2.5 px-2 text-right">Thao tác / Xuất</th>
@@ -155,7 +154,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                         {r.mode}
                       </span>
                     </td>
-                    {(['YOLO26n', 'YOLOv8n', 'YOLOv8s', 'D-FINE-n'] as const).map((mid) => {
+                    {(['YOLO26n', 'YOLOv8n', 'D-FINE-n'] as const).map((mid) => {
                       const m = r.models?.[mid]
                       return (
                         <td key={mid} className="py-2 px-2 text-right font-mono">

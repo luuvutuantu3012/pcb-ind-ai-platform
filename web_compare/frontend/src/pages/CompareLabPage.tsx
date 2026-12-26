@@ -186,10 +186,10 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
           <div>
             <h2 className="text-lg font-bold flex items-center gap-2">
               <Zap className="w-5 h-5 text-cyan-400" />
-              Phòng Lab So Sánh Trực Tiếp 4 Mô Hình (Side-by-Side)
+              Phòng Lab So Sánh Trực Tiếp 3 Mô Hình (Side-by-Side)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Chạy đồng thời YOLO26n, YOLOv8n, YOLOv8s và D-FINE-n trên cùng 1 ảnh PCB, đo độ trễ thực tế và đối chiếu nhãn gốc (Ground Truth).
+              Chạy đồng thời YOLO26n, YOLOv8n và D-FINE-n trên cùng 1 ảnh PCB, đo độ trễ thực tế và đối chiếu nhãn gốc (Ground Truth).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -257,7 +257,7 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
               {running ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Đang chạy 4 mô hình...
+                  Đang chạy 3 mô hình...
                 </>
               ) : (
                 <>
@@ -452,7 +452,7 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
           })
         })
         const consensus = Object.entries(classVotes)
-          .filter(([, cnt]) => cnt >= 3)
+          .filter(([, cnt]) => cnt >= 2)
           .map(([c]) => c)
         const latencies = MODEL_ORDER.map((m) => ({
           m,
@@ -470,7 +470,7 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
               </div>
               <div className="space-y-1 text-xs flex-1">
                 <div className="font-bold text-cyan-600 dark:text-cyan-300 flex items-center gap-1.5 flex-wrap">
-                  Phân tích thông minh 4 mô hình
+                  Phân tích thông minh 3 mô hình
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                     Đồng thuận {fmtPct(result.summary.avg_pairwise_agreement, 1)}
                   </span>
@@ -478,7 +478,7 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {consensus.length > 0 ? (
                     <>
-                      Có <strong>{consensus.length} loại lỗi</strong> đạt đồng thuận cao (≥3/4 mô hình cùng phát hiện):{' '}
+                      Có <strong>{consensus.length} loại lỗi</strong> đạt đồng thuận cao (≥2/3 mô hình cùng phát hiện):{' '}
                       <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                         {consensus.join(', ')}
                       </span>
@@ -518,7 +518,7 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
               : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300'
           }`}
         >
-          Tất cả 4 mô hình
+          Tất cả 3 mô hình
         </button>
         {MODEL_ORDER.map((mid) => {
           const cnt = result?.models?.[mid]?.summary?.total_detections
@@ -549,11 +549,11 @@ export const CompareLabPage: React.FC<CompareLabPageProps> = ({
         })}
       </div>
 
-      {/* Side-by-Side 4 Models View */}
+      {/* Side-by-Side 3 Models View */}
       <div
         className={`grid gap-4 ${
           viewFilter === 'all'
-            ? 'grid-cols-1 md:grid-cols-2 2xl:grid-cols-4'
+            ? 'grid-cols-1 lg:grid-cols-3'
             : 'grid-cols-1 max-w-2xl mx-auto w-full'
         }`}
       >

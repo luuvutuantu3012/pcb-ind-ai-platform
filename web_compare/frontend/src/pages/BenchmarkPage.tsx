@@ -138,7 +138,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ data, onRefreshOve
           </div>
           <div className="glass-card p-3">
             <div className="text-slate-500 mb-1 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Trọng số 4 mô hình
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Trọng số 3 mô hình
             </div>
             <div className="font-bold text-sm">
               {data.models.filter((m) => m.weights_exists).length} / {data.models.length} sẵn sàng

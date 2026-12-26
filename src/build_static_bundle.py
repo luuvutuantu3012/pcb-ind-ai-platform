@@ -223,9 +223,9 @@ def build_bundles():
         "engines": [
             {
                 "id": "Ensemble",
-                "name": "Ensemble WBF (4 mô hình)",
-                "badge": "Khuyên dùng · 58.1% mAP50:95",
-                "desc": "Weighted Boxes Fusion 4 mô hình (D-FINE-n + YOLOv8n + YOLOv8s + YOLO26n), 77.5% TEST / 87.9% VAL.",
+                "name": "Ensemble WBF (3 mô hình)",
+                "badge": "Khuyên dùng · 77.6% TEST",
+                "desc": "Weighted Boxes Fusion 3 mô hình (D-FINE-n + YOLOv8n + YOLO26n), 77.6% TEST / 87.6% VAL, Best F1 77.6%.",
             },
             {
                 "id": "Ensemble-TTA",
@@ -246,16 +246,10 @@ def build_bundles():
                 "desc": "Best F1 mô hình đơn cao nhất (75.8%), chạy AI trực tiếp trên trình duyệt cho mọi ảnh tải lên.",
             },
             {
-                "id": "YOLOv8s",
-                "name": "YOLOv8s Opt V2",
-                "badge": "Bản Small · 11.1M params",
-                "desc": "Đạt 82.3% mAP@50 VAL, tăng khả năng tách vết bẩn stain (+3.3% TEST), ~115 FPS.",
-            },
-            {
                 "id": "YOLO26n",
                 "name": "YOLO26n Opt V2",
                 "badge": "Siêu nhẹ · 2.5M · ONNX Live",
-                "desc": "Kiến trúc NMS-free siêu nhẹ, chạy AI trực tiếp trên trình duyệt PC & Mobile.",
+                "desc": "Kiến trúc NMS-free siêu nhẹ (5.24 MB), chạy AI trực tiếp trên trình duyệt PC & Mobile.",
             },
         ],
         "runtime": {

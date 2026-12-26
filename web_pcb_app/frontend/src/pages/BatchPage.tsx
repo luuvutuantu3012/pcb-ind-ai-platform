@@ -19,7 +19,7 @@ interface BatchPageProps {
 }
 
 export const BatchPage: React.FC<BatchPageProps> = ({ meta, onDone }) => {
-  const [engine, setEngine] = useState<'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'YOLOv8s' | 'D-FINE-n'>('Ensemble')
+  const [engine, setEngine] = useState<'Ensemble' | 'Ensemble-TTA' | 'YOLO26n' | 'YOLOv8n' | 'D-FINE-n'>('Ensemble')
   const [conf, setConf] = useState(0.35)
   const [mode, setMode] = useState<'live' | 'demo'>('live')
   const [sampleCount, setSampleCount] = useState(8)

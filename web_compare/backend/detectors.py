@@ -190,7 +190,7 @@ class ModelManager:
             if model_id in self._models:
                 return self._models[model_id]
             try:
-                if model_id in ("YOLO26n", "YOLOv8s", "YOLOv8n"):
+                if model_id in ("YOLO26n", "YOLOv8n"):
                     model = self._load_yolo(model_id)
                 elif model_id == "D-FINE-n":
                     model = self._load_dfine()

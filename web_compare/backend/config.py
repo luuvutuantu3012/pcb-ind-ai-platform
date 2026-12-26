@@ -57,24 +57,6 @@ MODEL_SPECS: dict[str, dict[str, Any]] = {
         "target_epochs": 60,
         "description": "YOLOv8n Opt V2 (bản Nano 3.1M, tổng quát hóa TEST tốt: 72.87% mAP@50, Best F1 75.79%, ~104 FPS).",
     },
-    "YOLOv8s": {
-        "id": "YOLOv8s",
-        "name": "YOLOv8s",
-        "short_name": "YOLOv8s",
-        "family": "Ultralytics YOLO (CNN, Anchor-Free · Small)",
-        "architecture": "YOLOv8 Small (CSPDarknet-s + C2f + PANet, 11.1M)",
-        "framework": "Ultralytics / PyTorch",
-        "accent_color": "#ec4899",
-        "accent_bg": "rgba(236, 72, 153, 0.14)",
-        "weights_path": ROOT / "results" / "yolov8" / "pcb_yolov8s_opt_v2" / "weights" / "best.pt",
-        "results_csv": ROOT / "results" / "yolov8" / "pcb_yolov8s_opt_v2" / "results.csv",
-        "args_yaml": ROOT / "results" / "yolov8" / "pcb_yolov8s_opt_v2" / "args.yaml",
-        "run_dir": ROOT / "results" / "yolov8" / "pcb_yolov8s_opt_v2",
-        "test_dir": None,
-        "default_imgsz": 640,
-        "target_epochs": 100,
-        "description": "YOLOv8s Opt V2 (bản Small 11.1M, đạt VAL cao 82.31% & stain +3.3% TEST, tốc độ ~115 FPS).",
-    },
     "D-FINE-n": {
         "id": "D-FINE-n",
         "name": "D-FINE-n",
@@ -96,7 +78,7 @@ MODEL_SPECS: dict[str, dict[str, Any]] = {
     },
 }
 
-MODEL_ORDER = ["YOLO26n", "YOLOv8n", "YOLOv8s", "D-FINE-n"]
+MODEL_ORDER = ["YOLO26n", "YOLOv8n", "D-FINE-n"]
 
 CLASS_VI_MAP: dict[str, dict[str, str]] = {
     "mouse_bite": {"vi": "Gặm chuột (Khuyết mép)", "color": "#f43f5e"},

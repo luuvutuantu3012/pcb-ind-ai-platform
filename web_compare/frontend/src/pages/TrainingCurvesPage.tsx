@@ -56,10 +56,10 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
           <div>
             <h2 className="text-lg font-bold flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-cyan-400" />
-              Đường cong huấn luyện 4 mô hình (Epoch 1 → 100)
+              Đường cong huấn luyện 3 mô hình (Epoch 1 → 100)
             </h2>
             <p className="text-xs text-slate-500">
-              Dữ liệu đọc trực tiếp từ <code className="font-mono">results.csv</code> (YOLO26n, YOLOv8n, YOLOv8s) và{' '}
+              Dữ liệu đọc trực tiếp từ <code className="font-mono">results.csv</code> (YOLO26n, YOLOv8n) và{' '}
               <code className="font-mono">log.txt</code> (D-FINE-n).
             </p>
           </div>
@@ -154,9 +154,9 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
         {metricView === 'pr' && (
           <div className="space-y-3">
             <div className="glass-card p-4">
-              <h3 className="text-sm font-bold mb-1">F1-score theo Epoch (%) — YOLO26n · YOLOv8n · YOLOv8s</h3>
+              <h3 className="text-sm font-bold mb-1">F1-score theo Epoch (%) — YOLO26n · YOLOv8n</h3>
               <p className="text-xs text-slate-500 mb-2">
-                Log huấn luyện gốc của D-FINE-n chỉ ghi COCO AP/AR; xem F1 hợp nhất của cả 4 mô hình ở trang Tổng quan.
+                Log huấn luyện gốc của D-FINE-n chỉ ghi COCO AP/AR; xem F1 hợp nhất của cả 3 mô hình ở trang Tổng quan.
               </p>
               <div className="h-[320px]">
                 <ResponsiveContainer width="100%" height="100%">
@@ -171,10 +171,8 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Line type="monotone" dataKey="YOLO26n_f1" name="YOLO26n F1" stroke={MODEL_COLORS.YOLO26n} dot={false} strokeWidth={2.2} connectNulls />
                     <Line type="monotone" dataKey="YOLOv8n_f1" name="YOLOv8n F1" stroke={MODEL_COLORS.YOLOv8n} dot={false} strokeWidth={2.2} connectNulls />
-                    <Line type="monotone" dataKey="YOLOv8s_f1" name="YOLOv8s F1" stroke={MODEL_COLORS.YOLOv8s} dot={false} strokeWidth={2.2} connectNulls />
                     <Line type="monotone" dataKey="YOLO26n_precision" name="YOLO26n P" stroke="#38bdf8" strokeDasharray="4 3" dot={false} strokeWidth={1.3} connectNulls />
                     <Line type="monotone" dataKey="YOLOv8n_precision" name="YOLOv8n P" stroke="#c084fc" strokeDasharray="4 3" dot={false} strokeWidth={1.3} connectNulls />
-                    <Line type="monotone" dataKey="YOLOv8s_precision" name="YOLOv8s P" stroke="#f472b6" strokeDasharray="4 3" dot={false} strokeWidth={1.3} connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -186,7 +184,7 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
         {metricView === 'loss' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="glass-card p-4">
-              <h3 className="text-sm font-bold mb-1">Tổng Training Loss — YOLO26n · YOLOv8n · YOLOv8s</h3>
+              <h3 className="text-sm font-bold mb-1">Tổng Training Loss — YOLO26n · YOLOv8n</h3>
               <p className="text-xs text-slate-500 mb-2">Giảm đột ngột khi tắt Mosaic Augmentation ở các epoch cuối (`close_mosaic: 15`).</p>
               <div className="h-[320px]">
                 <ResponsiveContainer width="100%" height="100%">
@@ -200,7 +198,6 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Line type="monotone" dataKey="YOLO26n_loss" name="YOLO26n Loss" stroke={MODEL_COLORS.YOLO26n} dot={false} strokeWidth={2.2} connectNulls />
                     <Line type="monotone" dataKey="YOLOv8n_loss" name="YOLOv8n Loss" stroke={MODEL_COLORS.YOLOv8n} dot={false} strokeWidth={2.2} connectNulls />
-                    <Line type="monotone" dataKey="YOLOv8s_loss" name="YOLOv8s Loss" stroke={MODEL_COLORS.YOLOv8s} dot={false} strokeWidth={2.2} connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -275,8 +272,8 @@ export const TrainingCurvesPage: React.FC<TrainingCurvesPageProps> = ({ data }) 
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {(['YOLO26n', 'YOLOv8n', 'YOLOv8s'] as const).map((mid) => {
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {(['YOLO26n', 'YOLOv8n'] as const).map((mid) => {
             const art = (data.artifacts[mid] || []).find(
               (a) => a.key === `val_${selectedArtifactKey}`
             )

@@ -47,7 +47,7 @@ from .reports import (
 app = FastAPI(
     title="PCB-IND AI Model Comparison Lab",
     version="1.0.0",
-    description="Web platform comparing 4 AI models (YOLO26n, YOLOv8n, YOLOv8s, D-FINE-n) on PCB-IND v4.",
+    description="Web platform comparing 3 AI models (YOLO26n, YOLOv8n, D-FINE-n) on PCB-IND v4.",
 )
 
 app.add_middleware(

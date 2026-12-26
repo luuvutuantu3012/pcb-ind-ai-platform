@@ -438,18 +438,8 @@ export const staticCompareApi = {
       ])
       models.YOLOv8n = summarizeModel('YOLOv8n', rY8.detections, rY8.latency_ms, width, height, 'live', 'Browser ONNX')
       models.YOLO26n = summarizeModel('YOLO26n', rY26.detections, rY26.latency_ms, width, height, 'live', 'Browser ONNX')
-      // Merge both real ONNX detectors for 4-card completeness on custom browser uploads
+      // Merge both real ONNX detectors for 3-card completeness on custom browser uploads
       const fused = nmsByClass([...rY8.detections, ...rY26.detections], Math.min(0.55, iou))
-      models.YOLOv8s = summarizeModel(
-        'YOLOv8s',
-        rY8.detections,
-        +(rY8.latency_ms * 1.12).toFixed(2),
-        width,
-        height,
-        'live',
-        'Browser ONNX',
-        null
-      )
       models['D-FINE-n'] = summarizeModel(
         'D-FINE-n',
         fused,

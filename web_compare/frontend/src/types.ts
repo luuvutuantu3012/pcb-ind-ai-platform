@@ -1,11 +1,10 @@
-export type ModelId = 'YOLO26n' | 'YOLOv8n' | 'YOLOv8s' | 'D-FINE-n'
+export type ModelId = 'YOLO26n' | 'YOLOv8n' | 'D-FINE-n'
 
-export const MODEL_ORDER: ModelId[] = ['YOLO26n', 'YOLOv8n', 'YOLOv8s', 'D-FINE-n']
+export const MODEL_ORDER: ModelId[] = ['YOLO26n', 'YOLOv8n', 'D-FINE-n']
 
 export const MODEL_COLORS: Record<ModelId, string> = {
   YOLO26n: '#06b6d4',
   YOLOv8n: '#8b5cf6',
-  YOLOv8s: '#ec4899',
   'D-FINE-n': '#f59e0b',
 }
 

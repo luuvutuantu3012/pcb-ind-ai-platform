@@ -186,7 +186,7 @@ def _run_ensemble(
 ) -> tuple[list[dict[str, Any]], float, dict[str, Any]]:
     """Run 3-model Weighted Boxes Fusion (Solovyev et al., 2021), optionally with Flip TTA."""
     w, h = image.size
-    model_weights = [("D-FINE-n", 1.40), ("YOLOv8n", 1.25), ("YOLOv8s", 0.90), ("YOLO26n", 0.85)]
+    model_weights = [("D-FINE-n", 1.40), ("YOLOv8n", 1.25), ("YOLO26n", 0.95)]
 
     boxes_list: list[list[list[float]]] = []
     scores_list: list[list[float]] = []
@@ -367,15 +367,15 @@ def meta() -> dict[str, Any]:
         "engines": [
             {
                 "id": "Ensemble",
-                "name": "Ensemble WBF (4 mô hình)",
-                "badge": "Khuyên dùng · 58.1% mAP50:95",
-                "desc": "Weighted Boxes Fusion 4 mô hình (D-FINE-n + YOLOv8n + YOLOv8s + YOLO26n), 77.5% TEST / 87.9% VAL (~58ms).",
+                "name": "Ensemble WBF (3 mô hình)",
+                "badge": "Khuyên dùng · 77.6% TEST",
+                "desc": "Weighted Boxes Fusion 3 mô hình (D-FINE-n + YOLOv8n + YOLO26n), 77.6% mAP@50 TEST / 87.6% VAL, Best F1 77.6%.",
             },
             {
                 "id": "Ensemble-TTA",
                 "name": "Ensemble WBF + TTA",
                 "badge": "Chính xác tối đa · 78.3%",
-                "desc": "WBF kết hợp lật đa hướng (TTA) giúp bắt tốt lỗi nhỏ open & vết ố stain (~120ms).",
+                "desc": "WBF kết hợp lật đa hướng (TTA) giúp bắt tốt lỗi nhỏ open & vết ố stain.",
             },
             {
                 "id": "D-FINE-n",
@@ -390,16 +390,10 @@ def meta() -> dict[str, Any]:
                 "desc": "Best F1 mô hình đơn cao nhất (75.8%), 72.9% mAP@50, chỉ ~9.6ms/ảnh.",
             },
             {
-                "id": "YOLOv8s",
-                "name": "YOLOv8s Opt V2",
-                "badge": "Bản Small · 11.1M params",
-                "desc": "Đạt 82.3% mAP@50 VAL, tăng khả năng tách vết bẩn stain (+3.3% TEST), ~115 FPS.",
-            },
-            {
                 "id": "YOLO26n",
                 "name": "YOLO26n Opt V2",
                 "badge": "Siêu nhẹ · 2.5M params",
-                "desc": "Cải thiện mạnh lớp stain (+12.8%) & open (+5.9%), phù hợp triển khai nhẹ.",
+                "desc": "Kiến trúc End-to-End NMS-free siêu nhẹ (5.24 MB), phù hợp triển khai biên.",
             },
         ],
         "runtime": detector_manager.status(),
@@ -472,7 +466,7 @@ async def inspect_image(
     mode: str = Form(default="live"),
     save_history: bool = Form(default=True),
 ) -> dict[str, Any]:
-    if engine not in ("Ensemble", "Ensemble-TTA", "YOLO26n", "YOLOv8n", "YOLOv8s", "D-FINE-n"):
+    if engine not in ("Ensemble", "Ensemble-TTA", "YOLO26n", "YOLOv8n", "D-FINE-n"):
         engine = "Ensemble"
     conf = max(0.05, min(0.95, float(conf)))
     iou = max(0.05, min(0.95, float(iou)))
@@ -524,7 +518,7 @@ async def inspect_batch(
     imgsz: int = Form(default=640),
     mode: str = Form(default="live"),
 ) -> dict[str, Any]:
-    if engine not in ("Ensemble", "Ensemble-TTA", "YOLO26n", "YOLOv8n", "YOLOv8s", "D-FINE-n"):
+    if engine not in ("Ensemble", "Ensemble-TTA", "YOLO26n", "YOLOv8n", "D-FINE-n"):
         engine = "Ensemble"
     batch_id = f"batch_{uuid.uuid4().hex[:8]}"
     results = []
