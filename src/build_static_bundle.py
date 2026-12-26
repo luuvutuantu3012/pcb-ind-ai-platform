@@ -29,8 +29,8 @@ from web_pcb_app.backend.knowledge import DEFECT_BY_ID, DEFECT_KB
 COMPARE_PUBLIC = ROOT / "web_compare" / "frontend" / "public" / "static_data"
 AOI_PUBLIC = ROOT / "web_pcb_app" / "frontend" / "public" / "static_data"
 
-COMPARE_URL = "https://tuantu3012-pcb-ai-compare.hf.space"
-AOI_URL = "https://tuantu3012-pcb-aoi-inspector.hf.space"
+COMPARE_URL = "https://tuantu3012-pcb-ai-compare.static.hf.space/"
+AOI_URL = "https://tuantu3012-pcb-aoi-inspector.static.hf.space/"
 
 
 def export_onnx_models(out_dir: Path) -> dict[str, dict]:
