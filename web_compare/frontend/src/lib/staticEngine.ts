@@ -33,7 +33,6 @@ let _predsCache: Record<string, Record<ModelId, { latency_ms: number; fps: numbe
 // Strict single-flight session cache & global mutex queue for ONNX Runtime WASM
 // Prevents "Session already started" when multiple models or rapid clicks execute.
 const _ortSessions: Record<string, ort.InferenceSession> = {}
-const _ortSessionPromises: Record<string, Promise<ort.InferenceSession>> = {}
 let _ortQueue: Promise<any> = Promise.resolve()
 let _ortConfigured = false
 
@@ -58,24 +57,16 @@ function configureOrt() {
   _ortConfigured = true
 }
 
-function getSession(modelFile: string): Promise<ort.InferenceSession> {
-  if (_ortSessions[modelFile]) return Promise.resolve(_ortSessions[modelFile])
-  if (!_ortSessionPromises[modelFile]) {
-    _ortSessionPromises[modelFile] = enqueueOrt(async () => {
-      configureOrt()
-      await yieldFrame()
-      const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
-        executionProviders: ['wasm'],
-        graphOptimizationLevel: 'all',
-      })
-      _ortSessions[modelFile] = sess
-      return sess
-    }).catch((err) => {
-      delete _ortSessionPromises[modelFile]
-      throw err
-    })
-  }
-  return _ortSessionPromises[modelFile]
+async function loadSessionInternal(modelFile: string): Promise<ort.InferenceSession> {
+  if (_ortSessions[modelFile]) return _ortSessions[modelFile]
+  configureOrt()
+  await yieldFrame()
+  const sess = await ort.InferenceSession.create(`./static_data/models/${modelFile}`, {
+    executionProviders: ['wasm'],
+    graphOptimizationLevel: 'all',
+  })
+  _ortSessions[modelFile] = sess
+  return sess
 }
 
 function iouBox(a: [number, number, number, number], b: [number, number, number, number]): number {
@@ -151,7 +142,7 @@ function runOnnxYolo(
   iouThr: number
 ): Promise<{ detections: Detection[]; latency_ms: number }> {
   return enqueueOrt(async () => {
-    const sess = await getSession(modelFile)
+    const sess = await loadSessionInternal(modelFile)
     await yieldFrame()
     const t0 = performance.now()
 
