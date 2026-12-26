@@ -27,7 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY requirements-deploy.txt ./
-RUN pip install --upgrade pip && pip install -r requirements-deploy.txt
+RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision \
+    && pip install -r requirements-deploy.txt
 
 # Copy core metadata, demo samples, D-FINE code/configs, backend & built frontend
 COPY classes.json ./
