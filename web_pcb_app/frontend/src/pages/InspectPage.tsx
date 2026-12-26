@@ -398,7 +398,7 @@ export const InspectPage: React.FC<InspectPageProps> = ({
             {result.id && (
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <a
-                  href={`/api/inspections/${result.id}/image/annotated`}
+                  href={result.annotated_url || `/api/inspections/${result.id}/image/annotated`}
                   download={`${result.source_name}_detected.jpg`}
                   className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-current/20 text-xs font-semibold flex items-center gap-1"
                 >

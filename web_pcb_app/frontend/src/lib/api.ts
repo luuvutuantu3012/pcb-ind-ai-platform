@@ -5,6 +5,9 @@ import type {
   MetaResponse,
   SampleItem,
 } from '../types'
+import { staticAoiApi } from './staticEngine'
+
+export const IS_STATIC_MODE = (import.meta as any).env?.VITE_STATIC_MODE === 'true'
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init)
@@ -22,34 +25,43 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  getMeta: () => req<MetaResponse>('/api/meta'),
-  getGuide: () => req<{ items: DefectInfo[] }>('/api/guide'),
+  getMeta: () => (IS_STATIC_MODE ? staticAoiApi.getMeta() : req<MetaResponse>('/api/meta')),
+  getGuide: () => (IS_STATIC_MODE ? staticAoiApi.getGuide() : req<{ items: DefectInfo[] }>('/api/guide')),
   getSamples: (split: 'test' | 'val', classFilter = 'all', search = '', limit = 18) =>
-    req<{ split: string; total: number; items: SampleItem[] }>(
-      `/api/samples/${split}?class_filter=${encodeURIComponent(classFilter)}&search=${encodeURIComponent(
-        search
-      )}&limit=${limit}`
-    ),
-  inspect: (fd: FormData) => req<InspectionRecord>('/api/inspect', { method: 'POST', body: fd }),
+    IS_STATIC_MODE
+      ? staticAoiApi.getSamples(split, classFilter, search, limit)
+      : req<{ split: string; total: number; items: SampleItem[] }>(
+          `/api/samples/${split}?class_filter=${encodeURIComponent(classFilter)}&search=${encodeURIComponent(
+            search
+          )}&limit=${limit}`
+        ),
+  inspect: (fd: FormData) =>
+    IS_STATIC_MODE ? staticAoiApi.inspect(fd) : req<InspectionRecord>('/api/inspect', { method: 'POST', body: fd }),
   batch: (fd: FormData) =>
-    req<{
-      batch_id: string
-      engine: string
-      total_images: number
-      total_defects: number
-      verdict_counts: { PASS: number; WARNING: number; FAIL: number }
-      pass_rate: number
-      items: InspectionRecord[]
-    }>('/api/batch', { method: 'POST', body: fd }),
-  getAnalytics: () => req<AnalyticsResponse>('/api/analytics'),
+    IS_STATIC_MODE
+      ? staticAoiApi.batch(fd)
+      : req<{
+          batch_id: string
+          engine: string
+          total_images: number
+          total_defects: number
+          verdict_counts: { PASS: number; WARNING: number; FAIL: number }
+          pass_rate: number
+          items: InspectionRecord[]
+        }>('/api/batch', { method: 'POST', body: fd }),
+  getAnalytics: () => (IS_STATIC_MODE ? staticAoiApi.getAnalytics() : req<AnalyticsResponse>('/api/analytics')),
   getInspections: (search = '', verdict = 'all', engine = 'all', defectClass = 'all') =>
-    req<{ total: number; items: InspectionRecord[] }>(
-      `/api/inspections?search=${encodeURIComponent(search)}&verdict=${encodeURIComponent(
-        verdict
-      )}&engine=${encodeURIComponent(engine)}&defect_class=${encodeURIComponent(defectClass)}`
-    ),
+    IS_STATIC_MODE
+      ? staticAoiApi.getInspections(search, verdict, engine, defectClass)
+      : req<{ total: number; items: InspectionRecord[] }>(
+          `/api/inspections?search=${encodeURIComponent(search)}&verdict=${encodeURIComponent(
+            verdict
+          )}&engine=${encodeURIComponent(engine)}&defect_class=${encodeURIComponent(defectClass)}`
+        ),
   deleteInspection: (id: string) =>
-    req<{ deleted: boolean; id: string }>(`/api/inspections/${id}`, { method: 'DELETE' }),
+    IS_STATIC_MODE
+      ? staticAoiApi.deleteInspection(id)
+      : req<{ deleted: boolean; id: string }>(`/api/inspections/${id}`, { method: 'DELETE' }),
 }
 
 export function fmtTime(iso: string | null | undefined): string {

@@ -16,6 +16,9 @@ __pycache__/
 # Node & Frontend build artifacts (rebuilt via npm run build or Docker)
 **/node_modules/
 **/frontend/dist/
+**/frontend/dist_static/
+**/frontend/public/static_data/
+**/frontend/public/ort/
 npm-debug.log*
 .vite/
 
