@@ -32,7 +32,7 @@ let _predsCache: Record<string, Record<ModelId, { latency_ms: number; fps: numbe
 const _ortSessions: Record<string, ort.InferenceSession> = {}
 
 function configureOrt() {
-  ort.env.wasm.wasmPaths = './ort/'
+  ort.env.wasm.wasmPaths = new URL('ort/', window.location.href).href
   ort.env.wasm.numThreads = 1
 }
 
